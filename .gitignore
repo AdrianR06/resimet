@@ -1,0 +1,30 @@
+# Dependencias y compilación
+node_modules/
+dist/
+dist-ssr/
+*.local
+
+# Variables de entorno (NUNCA subir claves reales a este repositorio público)
+.env
+.env.*
+!.env.example
+
+# Datos reales y archivos locales sensibles (Excel, fotos, cédulas, historiales)
+data-local/
+*.xlsx
+*.xls
+*.csv
+docs/historial_*.md
+
+# Logs y sistema operativo
+npm-debug.log*
+yarn-debug.log*
+yarn-error.log*
+pnpm-debug.log*
+.DS_Store
+Thumbs.db
+
+# Editores
+.vscode/*
+!.vscode/extensions.json
+.idea/

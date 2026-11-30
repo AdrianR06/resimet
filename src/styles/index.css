@@ -1,0 +1,15 @@
+@import 'tailwindcss';
+
+/*
+ * Tokens iniciales de Tailwind CSS v4 (@theme).
+ * Punto de partida para la tarjeta "[Vyckhy] S1 · Definir el tema visual":
+ * al definir variables aquí, Tailwind genera automáticamente clases como
+ * `bg-unimet-orange`, `text-unimet-blue`, `border-unimet-orange`, etc.
+ */
+@theme {
+  --color-unimet-orange: #f47920;
+  --color-unimet-orange-dark: #d9640f;
+  --color-unimet-blue: #003366;
+  --color-unimet-blue-dark: #002244;
+  --color-surface: #f8fafc;
+}

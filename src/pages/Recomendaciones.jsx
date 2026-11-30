@@ -5,7 +5,7 @@ export default function Recomendaciones() {
     <PlaceholderPage
       badge="Guía para estudiantes"
       title="¿Cómo elegir mi residencia?"
-      description="Aquí se publicarán en formato texto las 5 recomendaciones clave de la DDBE para elegir alojamiento de forma segura."
+      description="Aquí se publicarán en formato texto las 6 recomendaciones clave de la DDBE para elegir alojamiento de forma segura."
     />
   );
 }

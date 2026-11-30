@@ -1,4 +1,4 @@
-import { Link, NavLink, Outlet } from 'react-router-dom';
+import { Link, NavLink, Outlet, useLocation } from 'react-router-dom';
 
 const NAV_LINKS = [
   { to: '/', label: 'Inicio', end: true },
@@ -16,6 +16,10 @@ const NAV_LINKS = [
  * desde el primer día. Se refinará en "[Vyckhy] S1 · Layout base".
  */
 export default function Layout() {
+  // El inicio controla su propio ancho (hero a todo lo ancho); el resto usa el contenedor.
+  const { pathname } = useLocation();
+  const anchoCompleto = pathname === '/';
+
   return (
     <div className="flex min-h-screen flex-col bg-white text-ink">
       <header className="border-b border-slate-200 bg-white">
@@ -50,7 +54,11 @@ export default function Layout() {
         </div>
       </header>
 
-      <main className="mx-auto w-full max-w-6xl flex-1 px-4 pt-page pb-block">
+      <main
+        className={
+          anchoCompleto ? 'flex-1' : 'mx-auto w-full max-w-6xl flex-1 px-4 pt-page pb-block'
+        }
+      >
         {/* Aquí React Router renderiza la página correspondiente a la URL activa */}
         <Outlet />
       </main>

@@ -1,13 +1,15 @@
-import PlaceholderPage from '../components/PlaceholderPage';
+import Hero from '../components/home/Hero';
+import Destacadas from '../components/home/Destacadas';
+import InvitacionGuia from '../components/home/InvitacionGuia';
+import BloqueDDBE from '../components/home/BloqueDDBE';
 
 export default function Inicio() {
   return (
-    <PlaceholderPage
-      badge="RESIMET · UNIMET"
-      title="Encuentra tu residencia estudiantil"
-      description="Plataforma oficial de Residencias Estudiantiles de la DDBE (Universidad Metropolitana). Aquí irá la landing page principal."
-      actionTo="/catalogo"
-      actionLabel="Explorar catálogo"
-    />
+    <>
+      <Hero />
+      <Destacadas />
+      <InvitacionGuia />
+      <BloqueDDBE />
+    </>
   );
 }

@@ -47,6 +47,7 @@ Respetar siempre estas reglas al proponer cambios de frontend o base de datos:
 ## 5. Convenciones de código y Git
 
 - **Ramas:** `main` está protegida por Ruleset. Todo cambio entra mediante rama `feature/<tarea>`, `fix/<problema>` o `chore/<tarea>` y Pull Request hacia `main`.
+- **Trazabilidad obligatoria (Trello):** al redactar **cada commit** (en el cuerpo/descripción) y al abrir **cada Pull Request**, incluir siempre el enlace a la tarjeta de Trello correspondiente (`https://trello.com/c/...`).
 - **Verificación obligatoria antes de abrir PR:**
   - `npm run format:check` (o `npm run format`)
   - `npm run lint` (0 errores)

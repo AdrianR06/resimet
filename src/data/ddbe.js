@@ -10,3 +10,9 @@ export const AUTORIDADES_DDBE = [
   { cargo: 'Gerencia de Atención Socioeconómica Estudiantil', nombre: 'Carelis Oropeza' },
   { cargo: 'Gerencia de Asesoramiento y Desarrollo Estudiantil', nombre: 'Vanessa Betancourt' },
 ];
+
+/**
+ * Correo del programa de residencias. PENDIENTE: confirmar con la DDBE.
+ * Mientras sea null, el footer no lo muestra (no inventamos direcciones).
+ */
+export const CORREO_RESIDENCIAS = null;

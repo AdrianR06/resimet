@@ -187,3 +187,22 @@
     }
   }
 }
+
+/* Menú móvil: entrada corta y suave (se anula sola con prefers-reduced-motion). */
+.menu-movil {
+  animation: menu-entra 200ms var(--ease-out-soft);
+}
+.menu-velo {
+  animation: velo-entra 200ms ease-out;
+}
+@keyframes menu-entra {
+  from {
+    opacity: 0;
+    transform: translateY(-0.375rem);
+  }
+}
+@keyframes velo-entra {
+  from {
+    opacity: 0;
+  }
+}

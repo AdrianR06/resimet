@@ -1,3 +1,4 @@
+import { lazy, Suspense } from 'react';
 import { BrowserRouter, Route, Routes } from 'react-router-dom';
 import { AuthProvider } from './context/AuthContext';
 import Layout from './components/Layout';
@@ -13,6 +14,10 @@ import Acceso from './pages/Acceso';
 import Cuenta from './pages/Cuenta';
 import Admin from './pages/Admin';
 import NoEncontrado from './pages/NoEncontrado';
+
+// Guía visual del tema: solo existe en desarrollo (npm run dev).
+// En el build de producción import.meta.env.DEV es false y Vite elimina este código.
+const Estilos = import.meta.env.DEV ? lazy(() => import('./pages/Estilos')) : null;
 
 export default function App() {
   return (
@@ -34,6 +39,17 @@ export default function App() {
             <Route path="acceso" element={<Acceso />} />
             <Route path="cuenta" element={<Cuenta />} />
             <Route path="admin" element={<Admin />} />
+
+            {Estilos && (
+              <Route
+                path="estilos"
+                element={
+                  <Suspense fallback={null}>
+                    <Estilos />
+                  </Suspense>
+                }
+              />
+            )}
 
             {/* Fallback 404 */}
             <Route path="*" element={<NoEncontrado />} />

@@ -93,7 +93,7 @@
    */
   --spacing-page: 2.5rem; /* pt-page: aire arriba del contenido de cada página */
   --spacing-section: 4rem; /* py-section: relleno de las franjas de página que alternan fondo */
-  --spacing-block: 3rem; /* py-block: relleno vertical de paneles */
+  --spacing-panel: 3rem; /* py-panel: relleno vertical de paneles */
   --spacing-stack: 1.5rem; /* space-y-stack: separación entre paneles seguidos */
   --spacing-heading: 1rem; /* mt-heading: entre título y su texto */
   --spacing-content: 2.5rem; /* mb-content: entre el bloque de título y el contenido */
@@ -123,7 +123,7 @@
     :root {
       --spacing-page: 1.75rem; /* 40 → 28 px */
       --spacing-section: 5rem; /* franjas de página: 120 → 80 px (móvil: 64 px) */
-      --spacing-block: 2.25rem; /* 64 → 36 px (antes sm:py-16) */
+      --spacing-panel: 2.25rem; /* 64 → 36 px (antes sm:py-16) */
       --spacing-stack: 1rem; /* 24 → 16 px */
       --spacing-heading: 0.75rem; /* 16 → 12 px */
       --spacing-content: 1.75rem; /* 40 → 28 px */

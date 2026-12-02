@@ -57,19 +57,22 @@ export default function Hero() {
         </p>
 
         <ul className="mt-6 flex flex-col gap-x-7 gap-y-2.5 sm:flex-row sm:flex-wrap">
-          {SELLOS.map(({ icono: Icono, texto }) => (
-            <li
-              key={texto}
-              className="flex items-center gap-2 text-[0.9375rem] font-medium text-white"
-            >
-              <Icono
-                aria-hidden="true"
-                strokeWidth={1.5}
-                className="size-5 shrink-0 text-white/85"
-              />
-              {texto}
-            </li>
-          ))}
+          {SELLOS.map(({ icono, texto }) => {
+            const Icono = icono;
+            return (
+              <li
+                key={texto}
+                className="flex items-center gap-2 text-[0.9375rem] font-medium text-white"
+              >
+                <Icono
+                  aria-hidden="true"
+                  strokeWidth={1.5}
+                  className="size-5 shrink-0 text-white/85"
+                />
+                {texto}
+              </li>
+            );
+          })}
         </ul>
 
         <div className="mt-8 max-w-5xl">

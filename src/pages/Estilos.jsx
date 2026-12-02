@@ -72,7 +72,7 @@ const TIPOGRAFIA = [
 function Bloque({ titulo, descripcion, tono = 'white', children }) {
   return (
     <section
-      className={`rounded-card px-5 py-block sm:px-10 ${tono === 'surface' ? 'bg-surface' : 'bg-white'}`}
+      className={`rounded-card px-5 py-panel sm:px-10 ${tono === 'surface' ? 'bg-surface' : 'bg-white'}`}
     >
       <div className="mb-content max-w-prose">
         <h2 className="text-h2">{titulo}</h2>

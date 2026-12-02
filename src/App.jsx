@@ -1,5 +1,6 @@
 import { lazy, Suspense } from 'react';
 import { BrowserRouter, Route, Routes } from 'react-router-dom';
+import { AuthProvider } from './context/AuthContext';
 import Layout from './components/Layout';
 import Inicio from './pages/Inicio';
 import Recomendaciones from './pages/Recomendaciones';
@@ -20,39 +21,41 @@ const Estilos = import.meta.env.DEV ? lazy(() => import('./pages/Estilos')) : nu
 
 export default function App() {
   return (
-    <BrowserRouter>
-      <Routes>
-        <Route element={<Layout />}>
-          {/* Rutas públicas */}
-          <Route index element={<Inicio />} />
-          <Route path="recomendaciones" element={<Recomendaciones />} />
-          <Route path="catalogo" element={<Catalogo />} />
-          <Route path="catalogo/:id" element={<DetalleResidencia />} />
-          <Route path="documentos" element={<Documentos />} />
-          <Route path="formularios" element={<Formularios />} />
-          <Route path="contacto" element={<Contacto />} />
-          <Route path="guia" element={<Guia />} />
+    <AuthProvider>
+      <BrowserRouter>
+        <Routes>
+          <Route element={<Layout />}>
+            {/* Rutas públicas */}
+            <Route index element={<Inicio />} />
+            <Route path="recomendaciones" element={<Recomendaciones />} />
+            <Route path="catalogo" element={<Catalogo />} />
+            <Route path="catalogo/:id" element={<DetalleResidencia />} />
+            <Route path="documentos" element={<Documentos />} />
+            <Route path="formularios" element={<Formularios />} />
+            <Route path="contacto" element={<Contacto />} />
+            <Route path="guia" element={<Guia />} />
 
-          {/* Acceso y rutas privadas (protección con Supabase Auth se conecta en S2) */}
-          <Route path="acceso" element={<Acceso />} />
-          <Route path="cuenta" element={<Cuenta />} />
-          <Route path="admin" element={<Admin />} />
+            {/* Acceso y rutas privadas */}
+            <Route path="acceso" element={<Acceso />} />
+            <Route path="cuenta" element={<Cuenta />} />
+            <Route path="admin" element={<Admin />} />
 
-          {Estilos && (
-            <Route
-              path="estilos"
-              element={
-                <Suspense fallback={null}>
-                  <Estilos />
-                </Suspense>
-              }
-            />
-          )}
+            {Estilos && (
+              <Route
+                path="estilos"
+                element={
+                  <Suspense fallback={null}>
+                    <Estilos />
+                  </Suspense>
+                }
+              />
+            )}
 
-          {/* Fallback 404 */}
-          <Route path="*" element={<NoEncontrado />} />
-        </Route>
-      </Routes>
-    </BrowserRouter>
+            {/* Fallback 404 */}
+            <Route path="*" element={<NoEncontrado />} />
+          </Route>
+        </Routes>
+      </BrowserRouter>
+    </AuthProvider>
   );
 }

@@ -56,7 +56,7 @@ export default function Layout() {
 
       <main
         className={
-          anchoCompleto ? 'flex-1' : 'mx-auto w-full max-w-6xl flex-1 px-4 pt-page pb-block'
+          anchoCompleto ? 'flex-1' : 'mx-auto w-full max-w-6xl flex-1 px-4 pt-page pb-panel'
         }
       >
         {/* Aquí React Router renderiza la página correspondiente a la URL activa */}

@@ -8,7 +8,7 @@ import Button from '../ui/Button';
 export default function InvitacionGuia() {
   return (
     <section aria-labelledby="guia-titulo" className="bg-surface">
-      <div className="mx-auto flex max-w-6xl flex-col gap-6 px-4 py-block md:flex-row md:items-center md:justify-between md:gap-10">
+      <div className="mx-auto flex max-w-6xl flex-col gap-6 px-4 py-panel md:flex-row md:items-center md:justify-between md:gap-10">
         <div className="max-w-prose">
           <h2 id="guia-titulo" className="text-h2">
             ¿Cómo elegir mi residencia?

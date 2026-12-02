@@ -13,7 +13,7 @@ export default function Destacadas({ residencias = DEMO_RESIDENCIAS }) {
   return (
     <section
       aria-labelledby="destacadas-titulo"
-      className="mx-auto max-w-6xl px-4 pt-block pb-section"
+      className="mx-auto max-w-6xl px-4 pt-panel pb-section"
     >
       <div className="mb-6 flex flex-wrap items-end justify-between gap-x-6 gap-y-2">
         <h2 id="destacadas-titulo" className="text-h2">

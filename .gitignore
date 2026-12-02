@@ -14,6 +14,10 @@ data-local/
 *.xlsx
 *.xls
 *.csv
+
+# Contexto local privado y preferencias personales de agentes IA
+GEMINI.md
+docs/CONTEXTO_RESIMET.md
 docs/historial_*.md
 
 # Logs y sistema operativo

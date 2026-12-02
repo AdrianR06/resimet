@@ -119,7 +119,7 @@ export default function FormularioBaja() {
         <h2 className="mt-4 text-h3 text-ink">Unidad dada de baja</h2>
         <p className="mt-2 text-sm text-ink-muted">
           La unidad{' '}
-          <span className="rounded bg-slate-100 px-2 py-0.5 font-mono font-bold text-unimet-blue">
+          <span className="rounded bg-surface-strong px-2 py-0.5 font-mono font-bold text-unimet-blue">
             {confirmacion.codigo}
           </span>{' '}
           fue retirada automáticamente del catálogo público. Su historial se conserva para las
@@ -178,10 +178,10 @@ export default function FormularioBaja() {
               onChange={actualizar('tipo_documento')}
               className={CAMPO}
             >
-              <option value="V">V — Cédula venezolana</option>
-              <option value="E">E — Cédula extranjera</option>
-              <option value="J">J — RIF Jurídico</option>
-              <option value="G">G — RIF Gubernamental</option>
+              <option value="V">V · Cédula venezolana</option>
+              <option value="E">E · Cédula extranjera</option>
+              <option value="J">J · RIF Jurídico</option>
+              <option value="G">G · RIF Gubernamental</option>
             </select>
           </div>
 

@@ -1,7 +1,18 @@
 import { useCallback, useEffect, useState } from 'react';
-import { Link } from 'react-router-dom';
+import {
+  Building2,
+  ClipboardCheck,
+  Inbox,
+  LogIn,
+  RefreshCw,
+  ShieldAlert,
+  UserRound,
+} from 'lucide-react';
 import { useAuth } from '../context/useAuth';
 import { supabase } from '../lib/supabase';
+import Button from '../components/ui/Button';
+import Card from '../components/ui/Card';
+import SectionTitle from '../components/ui/SectionTitle';
 import TabPostulaciones from '../components/admin/TabPostulaciones';
 import TabUnidades from '../components/admin/TabUnidades';
 import TabBandejas from '../components/admin/TabBandejas';
@@ -34,6 +45,7 @@ export default function Admin() {
   const [unidades, setUnidades] = useState([]);
   const [mensajes, setMensajes] = useState([]);
   const [consultas, setConsultas] = useState([]);
+  const [reportes, setReportes] = useState([]);
   const [cargandoDatos, setCargandoDatos] = useState(false);
   const [errorCarga, setErrorCarga] = useState('');
 
@@ -42,7 +54,7 @@ export default function Admin() {
     setCargandoDatos(true);
     setErrorCarga('');
 
-    const [unidadesRes, mensajesRes, consultasRes] = await Promise.all([
+    const [unidadesRes, mensajesRes, consultasRes, reportesRes] = await Promise.all([
       supabase
         .from('unidad')
         .select(SELECT_UNIDADES_ADMIN)
@@ -54,15 +66,22 @@ export default function Admin() {
           'id, asunto, mensaje, estado, creado_en, estudiante ( nombres, apellidos, carnet ), unidad ( codigo, titulo )'
         )
         .order('creado_en', { ascending: false }),
+      supabase
+        .from('reporte')
+        .select(
+          'id, tipo, descripcion, estado, creado_en, estudiante ( nombres, apellidos, carnet ), unidad ( codigo, titulo )'
+        )
+        .order('creado_en', { ascending: false }),
     ]);
 
-    const err = unidadesRes.error || mensajesRes.error || consultasRes.error;
+    const err = unidadesRes.error || mensajesRes.error || consultasRes.error || reportesRes.error;
     if (err) {
       setErrorCarga(`Error al cargar el panel de administración: ${err.message}`);
     } else {
       setUnidades(unidadesRes.data || []);
       setMensajes(mensajesRes.data || []);
       setConsultas(consultasRes.data || []);
+      setReportes(reportesRes.data || []);
     }
 
     setCargandoDatos(false);
@@ -76,63 +95,51 @@ export default function Admin() {
 
   if (loading) {
     return (
-      <section className="rounded-2xl border border-slate-200 bg-white p-8 shadow-xs">
-        <p className="text-sm text-slate-600">Verificando permisos de administración…</p>
-      </section>
+      <Card as="section" className="mx-auto max-w-xl border border-line p-8 text-center">
+        <p className="text-sm text-ink-muted">Verificando permisos de administración…</p>
+      </Card>
     );
   }
 
   if (!user) {
     return (
-      <section className="mx-auto max-w-xl rounded-2xl border border-slate-200 bg-white p-8 shadow-xs">
-        <span className="inline-block rounded-full bg-unimet-orange/10 px-3 py-1 text-xs font-semibold text-unimet-orange-dark">
-          Área protegida · DDBE
-        </span>
-        <h1 className="mt-3 text-2xl font-bold text-unimet-blue">Panel de administración</h1>
-        <p className="mt-2 text-sm text-slate-600">
+      <Card as="section" className="entrada mx-auto max-w-xl border border-line p-6 sm:p-8">
+        <p className="text-label uppercase text-unimet-orange-ink">Área protegida · DDBE</p>
+        <h1 className="mt-2 text-h2 text-unimet-blue">Panel de administración</h1>
+        <p className="mt-2 text-sm text-ink-muted">
           Inicia sesión con tu cuenta institucional autorizada para revisar postulaciones y
           gestionar el catálogo de RESIMET.
         </p>
         <div className="mt-6">
-          <Link
-            to="/acceso"
-            className="inline-flex rounded-lg bg-unimet-blue px-4 py-2.5 text-sm font-semibold text-white hover:bg-unimet-blue-dark"
-          >
+          <Button variant="secondary" to="/acceso" icon={LogIn}>
             Iniciar sesión
-          </Link>
+          </Button>
         </div>
-      </section>
+      </Card>
     );
   }
 
   if (!isAdmin) {
     return (
-      <section className="mx-auto max-w-xl rounded-2xl border border-red-200 bg-white p-8 shadow-xs">
-        <span className="inline-block rounded-full bg-red-50 px-3 py-1 text-xs font-semibold text-red-700">
-          Acceso restringido
-        </span>
-        <h1 className="mt-3 text-2xl font-bold text-unimet-blue">
-          Solo personal autorizado de la DDBE
-        </h1>
-        <p className="mt-2 text-sm text-slate-600">
-          Tu cuenta (<strong>{user.email}</strong>) no figura en la tabla de administradores. Si
-          eres estudiante o aspirante, puedes continuar en tu área personal.
-        </p>
-        <div className="mt-6 flex gap-3">
-          <Link
-            to="/cuenta"
-            className="rounded-lg bg-unimet-orange px-4 py-2 text-sm font-semibold text-white hover:bg-unimet-orange-dark"
-          >
-            Ir a Mi cuenta
-          </Link>
-          <Link
-            to="/catalogo"
-            className="rounded-lg border border-slate-300 px-4 py-2 text-sm font-medium text-slate-700"
-          >
-            Ver catálogo
-          </Link>
+      <Card as="section" className="entrada mx-auto max-w-xl border border-red-200 p-6 sm:p-8">
+        <div className="flex items-center gap-2 text-red-700">
+          <ShieldAlert aria-hidden="true" strokeWidth={1.75} className="size-5 shrink-0" />
+          <span className="text-label uppercase">Acceso restringido</span>
         </div>
-      </section>
+        <h1 className="mt-3 text-h2 text-unimet-blue">Solo personal autorizado de la DDBE</h1>
+        <p className="mt-2 text-sm text-ink-muted">
+          Tu cuenta (<strong className="text-ink">{user.email}</strong>) no figura en la tabla de
+          administradores. Si eres estudiante o aspirante, puedes continuar en tu área personal.
+        </p>
+        <div className="mt-6 flex flex-wrap gap-3">
+          <Button variant="primary" to="/cuenta" icon={UserRound}>
+            Ir a Mi cuenta
+          </Button>
+          <Button variant="outline" to="/catalogo">
+            Ver catálogo
+          </Button>
+        </div>
+      </Card>
     );
   }
 
@@ -141,106 +148,138 @@ export default function Admin() {
   const totalBandejaNueva =
     mensajes.filter((m) => m.estado === 'nuevo').length +
     consultas.filter((c) => c.estado === 'nuevo').length;
+  const totalReportesAbiertos = reportes.filter((r) => r.estado !== 'cerrado').length;
+
+  const pestanas = [
+    {
+      id: 'postulaciones',
+      label: 'Postulaciones pendientes',
+      count: totalPendientes,
+      icon: ClipboardCheck,
+    },
+    {
+      id: 'unidades',
+      label: 'Unidades gestionadas',
+      count: unidades.length - totalPendientes,
+      icon: Building2,
+    },
+    {
+      id: 'bandejas',
+      label: 'Bandejas y reportes',
+      count: totalBandejaNueva + totalReportesAbiertos,
+      icon: Inbox,
+    },
+  ];
 
   return (
     <div className="space-y-6">
-      <header className="flex flex-wrap items-start justify-between gap-4">
-        <div>
-          <span className="inline-block rounded-full bg-unimet-blue/10 px-3 py-1 text-xs font-semibold text-unimet-blue">
-            Panel DDBE · {user.email}
-          </span>
-          <h1 className="mt-2 text-3xl font-bold tracking-tight text-unimet-blue">
-            Administración RESIMET
-          </h1>
-          <p className="mt-1 text-sm text-slate-600">
-            Revisión de postulaciones, gestión de unidades publicadas y bandejas de atención.
-          </p>
-        </div>
+      <header className="entrada flex flex-wrap items-start justify-between gap-4">
+        <SectionTitle
+          as="h1"
+          eyebrow={`Panel DDBE · ${user.email}`}
+          title="Administración RESIMET"
+          description="Revisión de postulaciones, gestión de unidades publicadas y atención de consultas, mensajes y reportes."
+        />
 
-        <button
+        <Button
           type="button"
+          variant="outline"
+          icon={RefreshCw}
           onClick={cargarPanel}
           disabled={cargandoDatos}
-          className="rounded-lg border border-slate-300 bg-white px-4 py-2 text-sm font-semibold text-slate-700 hover:bg-slate-50 disabled:opacity-50"
         >
           {cargandoDatos ? 'Actualizando…' : 'Actualizar datos'}
-        </button>
+        </Button>
       </header>
 
-      {/* Indicadores rápidos (sin gráficos aún — estadísticas completas van en Post-MVP) */}
-      <div className="grid gap-3 sm:grid-cols-3">
-        <div className="rounded-xl border border-slate-200 bg-white p-4">
-          <p className="text-xs font-medium text-slate-500">Postulaciones pendientes</p>
-          <p className="mt-1 text-2xl font-bold text-unimet-orange-dark">{totalPendientes}</p>
-        </div>
-        <div className="rounded-xl border border-slate-200 bg-white p-4">
-          <p className="text-xs font-medium text-slate-500">Unidades activas en catálogo</p>
-          <p className="mt-1 text-2xl font-bold text-emerald-700">{totalAprobadas}</p>
-        </div>
-        <div className="rounded-xl border border-slate-200 bg-white p-4">
-          <p className="text-xs font-medium text-slate-500">Mensajes / consultas nuevas</p>
-          <p className="mt-1 text-2xl font-bold text-unimet-blue">{totalBandejaNueva}</p>
-        </div>
+      {/* Indicadores rápidos */}
+      <div className="entrada grid gap-3 sm:grid-cols-2 lg:grid-cols-4">
+        <Card className="border border-line p-4">
+          <p className="text-xs font-medium text-ink-subtle">Postulaciones pendientes</p>
+          <p className="mt-1 text-2xl font-bold tabular-nums text-unimet-orange-ink">
+            {totalPendientes}
+          </p>
+        </Card>
+        <Card className="border border-line p-4">
+          <p className="text-xs font-medium text-ink-subtle">Activas en catálogo</p>
+          <p className="mt-1 text-2xl font-bold tabular-nums text-emerald-700">{totalAprobadas}</p>
+        </Card>
+        <Card className="border border-line p-4">
+          <p className="text-xs font-medium text-ink-subtle">Mensajes y consultas nuevas</p>
+          <p className="mt-1 text-2xl font-bold tabular-nums text-unimet-blue">
+            {totalBandejaNueva}
+          </p>
+        </Card>
+        <Card className="border border-line p-4">
+          <p className="text-xs font-medium text-ink-subtle">Reportes abiertos</p>
+          <p className="mt-1 text-2xl font-bold tabular-nums text-red-700">
+            {totalReportesAbiertos}
+          </p>
+        </Card>
       </div>
 
-      {/* Pestañas principales del MVP */}
-      <nav aria-label="Secciones del panel de administración" className="flex flex-wrap gap-2">
-        <button
-          type="button"
-          onClick={() => setTab('postulaciones')}
-          className={`rounded-lg px-4 py-2 text-sm font-semibold transition-colors ${
-            tab === 'postulaciones'
-              ? 'bg-unimet-orange text-white'
-              : 'border border-slate-200 bg-white text-slate-700 hover:border-unimet-orange'
-          }`}
-        >
-          Postulaciones pendientes ({totalPendientes})
-        </button>
-        <button
-          type="button"
-          onClick={() => setTab('unidades')}
-          className={`rounded-lg px-4 py-2 text-sm font-semibold transition-colors ${
-            tab === 'unidades'
-              ? 'bg-unimet-orange text-white'
-              : 'border border-slate-200 bg-white text-slate-700 hover:border-unimet-orange'
-          }`}
-        >
-          Unidades gestionadas ({unidades.length - totalPendientes})
-        </button>
-        <button
-          type="button"
-          onClick={() => setTab('bandejas')}
-          className={`rounded-lg px-4 py-2 text-sm font-semibold transition-colors ${
-            tab === 'bandejas'
-              ? 'bg-unimet-orange text-white'
-              : 'border border-slate-200 bg-white text-slate-700 hover:border-unimet-orange'
-          }`}
-        >
-          Mensajes y consultas ({totalBandejaNueva} nuevos)
-        </button>
+      {/* Pestañas principales */}
+      <nav
+        aria-label="Secciones del panel de administración"
+        className="flex flex-wrap gap-2 rounded-card border border-line bg-white p-1.5 shadow-soft"
+      >
+        {pestanas.map((item) => {
+          const Icon = item.icon;
+          const activa = tab === item.id;
+          return (
+            <button
+              key={item.id}
+              type="button"
+              onClick={() => setTab(item.id)}
+              aria-current={activa ? 'page' : undefined}
+              className={`inline-flex min-h-11 items-center gap-2 rounded-control px-4 py-2 text-sm font-semibold transition-colors ${
+                activa
+                  ? 'bg-unimet-blue text-white'
+                  : 'text-ink hover:bg-surface hover:text-unimet-blue'
+              }`}
+            >
+              <Icon aria-hidden="true" strokeWidth={1.75} className="size-4 shrink-0" />
+              <span>{item.label}</span>
+              <span
+                className={`rounded-full px-2 py-0.5 text-xs tabular-nums ${
+                  activa ? 'bg-white/20 text-white' : 'bg-surface-strong text-ink-muted'
+                }`}
+              >
+                {item.count}
+              </span>
+            </button>
+          );
+        })}
       </nav>
 
       {errorCarga && (
         <div
           role="alert"
-          className="rounded-xl border border-red-200 bg-red-50 p-4 text-sm text-red-700"
+          className="rounded-control border border-red-200 bg-red-50 p-4 text-sm text-red-700"
         >
           {errorCarga}
         </div>
       )}
 
       {cargandoDatos && unidades.length === 0 ? (
-        <p className="py-8 text-center text-sm text-slate-600">Cargando panel DDBE…</p>
+        <Card className="border border-line p-8 text-center">
+          <p className="text-sm text-ink-muted">Cargando panel DDBE…</p>
+        </Card>
       ) : (
-        <>
+        <div key={tab} className="entrada">
           {tab === 'postulaciones' && (
             <TabPostulaciones unidades={unidades} adminId={user.id} onRefrescar={cargarPanel} />
           )}
           {tab === 'unidades' && <TabUnidades unidades={unidades} onRefrescar={cargarPanel} />}
           {tab === 'bandejas' && (
-            <TabBandejas mensajes={mensajes} consultas={consultas} onRefrescar={cargarPanel} />
+            <TabBandejas
+              mensajes={mensajes}
+              consultas={consultas}
+              reportes={reportes}
+              onRefrescar={cargarPanel}
+            />
           )}
-        </>
+        </div>
       )}
     </div>
   );

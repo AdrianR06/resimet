@@ -1,5 +1,8 @@
 import { useState } from 'react';
+import { Pencil, RotateCcw, Trash2 } from 'lucide-react';
 import { supabase } from '../../lib/supabase';
+import Button from '../ui/Button';
+import Card from '../ui/Card';
 
 const FILTROS = [
   { value: 'aprobada', label: 'Aprobadas' },
@@ -11,9 +14,13 @@ const FILTROS = [
 const BADGE_ESTADO = {
   aprobada: 'bg-emerald-100 text-emerald-800',
   rechazada: 'bg-red-100 text-red-800',
-  baja: 'bg-slate-200 text-slate-700',
-  pendiente: 'bg-amber-100 text-amber-800',
+  baja: 'bg-surface-strong text-ink-muted',
+  pendiente: 'bg-unimet-orange-100 text-unimet-orange-ink',
 };
+
+const CAMPO =
+  'mt-1 block min-h-10 w-full rounded-control border border-line bg-white px-3 py-2 text-sm text-ink ' +
+  'focus-visible:border-unimet-blue focus-visible:outline-2 focus-visible:outline-offset-1 focus-visible:outline-unimet-blue/30';
 
 function firstOf(value) {
   return Array.isArray(value) ? value[0] : value;
@@ -140,13 +147,13 @@ export default function TabUnidades({ unidades, onRefrescar }) {
               key={f.value}
               type="button"
               onClick={() => setFiltro(f.value)}
-              className={`rounded-lg border px-3 py-1.5 text-xs font-semibold transition-colors ${
+              className={`min-h-9 rounded-full border px-3.5 py-1.5 text-xs font-semibold transition-colors ${
                 filtro === f.value
                   ? 'border-unimet-blue bg-unimet-blue text-white'
-                  : 'border-slate-300 bg-white text-slate-700 hover:border-unimet-blue'
+                  : 'border-line bg-white text-ink hover:border-unimet-blue hover:text-unimet-blue'
               }`}
             >
-              {f.label} ({count})
+              {f.label} <span className="tabular-nums">({count})</span>
             </button>
           );
         })}
@@ -155,16 +162,16 @@ export default function TabUnidades({ unidades, onRefrescar }) {
       {errorMsg && (
         <div
           role="alert"
-          className="rounded-xl border border-red-200 bg-red-50 p-3.5 text-sm text-red-700"
+          className="rounded-control border border-red-200 bg-red-50 p-3.5 text-sm text-red-700"
         >
           {errorMsg}
         </div>
       )}
 
       {visibles.length === 0 ? (
-        <div className="rounded-xl border border-slate-200 bg-white p-8 text-center text-sm text-slate-600">
+        <Card className="border border-line p-8 text-center text-sm text-ink-muted">
           No hay unidades en este estado.
-        </div>
+        </Card>
       ) : (
         <div className="space-y-3">
           {visibles.map((u) => {
@@ -179,28 +186,28 @@ export default function TabUnidades({ unidades, onRefrescar }) {
             )[0];
 
             return (
-              <article
-                key={u.id}
-                className="space-y-3 rounded-xl border border-slate-200 bg-white p-4 shadow-xs"
-              >
+              <Card key={u.id} as="article" className="space-y-3 border border-line p-5">
                 <div className="flex flex-wrap items-start justify-between gap-3">
                   <div>
                     <div className="flex flex-wrap items-center gap-2">
-                      <span className="rounded bg-slate-100 px-2 py-0.5 font-mono text-xs font-bold text-unimet-blue">
+                      <span className="rounded bg-surface-strong px-2 py-0.5 font-mono text-xs font-bold text-unimet-blue">
                         {u.codigo}
                       </span>
                       <span
-                        className={`rounded-full px-2.5 py-0.5 text-xs font-semibold ${
-                          BADGE_ESTADO[u.estado] || 'bg-slate-100 text-slate-700'
+                        className={`rounded-full px-2.5 py-0.5 text-xs font-semibold capitalize ${
+                          BADGE_ESTADO[u.estado] || 'bg-surface-strong text-ink-muted'
                         }`}
                       >
                         {u.estado}
                       </span>
                     </div>
-                    <h3 className="mt-1 font-bold text-unimet-blue">{u.titulo}</h3>
-                    <p className="text-xs text-slate-600">
-                      {zona?.nombre || 'Sin zona'} · ${Number(u.precio_mensual).toFixed(2)}/mes ·{' '}
-                      {u.tipo_unidad.replaceAll('_', ' ')}
+                    <h3 className="mt-1.5 font-bold text-unimet-blue">{u.titulo}</h3>
+                    <p className="text-xs text-ink-muted">
+                      {zona?.nombre || 'Sin zona'} ·{' '}
+                      <strong className="tabular-nums text-ink">
+                        ${Number(u.precio_mensual).toFixed(2)}/mes
+                      </strong>{' '}
+                      · {u.tipo_unidad.replaceAll('_', ' ')}
                     </p>
                     {u.estado === 'rechazada' && ultimaRevision?.motivo && (
                       <p className="mt-1 text-xs text-red-700">
@@ -208,7 +215,7 @@ export default function TabUnidades({ unidades, onRefrescar }) {
                       </p>
                     )}
                     {u.estado === 'baja' && ultimaBaja && (
-                      <p className="mt-1 text-xs text-slate-600">
+                      <p className="mt-1 text-xs text-ink-muted">
                         <strong>Baja ({ultimaBaja.motivo}):</strong>{' '}
                         {ultimaBaja.motivo === 'alquilada'
                           ? ultimaBaja.alquilada_a_unimet
@@ -224,8 +231,9 @@ export default function TabUnidades({ unidades, onRefrescar }) {
                       type="button"
                       disabled={ocupada}
                       onClick={() => abrirEdicion(u)}
-                      className="rounded-lg border border-slate-300 bg-white px-3 py-1.5 text-xs font-semibold text-slate-700 hover:bg-slate-50"
+                      className="inline-flex min-h-9 items-center gap-1.5 rounded-control border border-line bg-white px-3 py-1.5 text-xs font-semibold text-ink transition-colors hover:border-unimet-blue hover:text-unimet-blue"
                     >
+                      <Pencil aria-hidden="true" className="size-3.5" />
                       Editar
                     </button>
 
@@ -238,8 +246,9 @@ export default function TabUnidades({ unidades, onRefrescar }) {
                           setBajaId(bajaId === u.id ? null : u.id);
                           setErrorMsg('');
                         }}
-                        className="rounded-lg border border-amber-300 bg-amber-50 px-3 py-1.5 text-xs font-semibold text-amber-900 hover:bg-amber-100"
+                        className="inline-flex min-h-9 items-center gap-1.5 rounded-control border border-unimet-orange-100 bg-unimet-orange-50 px-3 py-1.5 text-xs font-semibold text-unimet-orange-ink transition-colors hover:bg-unimet-orange-100"
                       >
+                        <Trash2 aria-hidden="true" className="size-3.5" />
                         Dar de baja
                       </button>
                     )}
@@ -249,9 +258,10 @@ export default function TabUnidades({ unidades, onRefrescar }) {
                         type="button"
                         disabled={ocupada}
                         onClick={() => handleRepublicar(u.id)}
-                        className="rounded-lg bg-unimet-blue px-3 py-1.5 text-xs font-semibold text-white hover:bg-unimet-blue-dark disabled:opacity-50"
+                        className="inline-flex min-h-9 items-center gap-1.5 rounded-control bg-unimet-blue px-3 py-1.5 text-xs font-semibold text-white transition-colors hover:bg-unimet-blue-dark disabled:opacity-50"
                       >
-                        Enviar a revisión (republicar)
+                        <RotateCcw aria-hidden="true" className="size-3.5" />
+                        Enviar a revisión
                       </button>
                     )}
                   </div>
@@ -259,22 +269,22 @@ export default function TabUnidades({ unidades, onRefrescar }) {
 
                 {/* Editor inline */}
                 {editandoId === u.id && (
-                  <div className="space-y-3 rounded-lg border border-slate-200 bg-slate-50 p-4 text-sm">
+                  <div className="space-y-3 rounded-control border border-line bg-surface p-4 text-sm">
                     <p className="text-xs font-semibold text-unimet-blue">
                       Editar datos de {u.codigo}
                     </p>
                     <div className="grid gap-3 sm:grid-cols-3">
                       <div className="sm:col-span-2">
-                        <label className="block text-xs font-medium text-slate-700">Título</label>
+                        <label className="block text-xs font-semibold text-ink">Título</label>
                         <input
                           type="text"
                           value={formEdit.titulo}
                           onChange={(e) => setFormEdit({ ...formEdit, titulo: e.target.value })}
-                          className="mt-1 w-full rounded-lg border border-slate-300 bg-white px-3 py-2 text-sm"
+                          className={CAMPO}
                         />
                       </div>
                       <div>
-                        <label className="block text-xs font-medium text-slate-700">
+                        <label className="block text-xs font-semibold text-ink">
                           Canon mensual (USD)
                         </label>
                         <input
@@ -285,13 +295,13 @@ export default function TabUnidades({ unidades, onRefrescar }) {
                           onChange={(e) =>
                             setFormEdit({ ...formEdit, precio_mensual: e.target.value })
                           }
-                          className="mt-1 w-full rounded-lg border border-slate-300 bg-white px-3 py-2 text-sm"
+                          className={CAMPO}
                         />
                       </div>
                     </div>
                     <div className="grid gap-3 sm:grid-cols-3">
                       <div>
-                        <label className="block text-xs font-medium text-slate-700">
+                        <label className="block text-xs font-semibold text-ink">
                           Disponible desde
                         </label>
                         <input
@@ -300,57 +310,57 @@ export default function TabUnidades({ unidades, onRefrescar }) {
                           onChange={(e) =>
                             setFormEdit({ ...formEdit, disponible_desde: e.target.value })
                           }
-                          className="mt-1 w-full rounded-lg border border-slate-300 bg-white px-3 py-2 text-sm"
+                          className={CAMPO}
                         />
                       </div>
                       <div className="sm:col-span-2">
-                        <label className="block text-xs font-medium text-slate-700">
-                          Descripción
-                        </label>
+                        <label className="block text-xs font-semibold text-ink">Descripción</label>
                         <input
                           type="text"
                           value={formEdit.descripcion}
                           onChange={(e) =>
                             setFormEdit({ ...formEdit, descripcion: e.target.value })
                           }
-                          className="mt-1 w-full rounded-lg border border-slate-300 bg-white px-3 py-2 text-sm"
+                          className={CAMPO}
                         />
                       </div>
                     </div>
-                    <div className="flex gap-2">
-                      <button
+                    <div className="flex flex-wrap gap-2">
+                      <Button
                         type="button"
+                        variant="primary"
+                        size="sm"
                         disabled={ocupada}
                         onClick={() => guardarEdicion(u.id)}
-                        className="rounded-lg bg-unimet-orange px-3.5 py-1.5 text-xs font-semibold text-white hover:bg-unimet-orange-dark"
                       >
                         Guardar cambios
-                      </button>
-                      <button
+                      </Button>
+                      <Button
                         type="button"
+                        variant="outline"
+                        size="sm"
                         onClick={() => setEditandoId(null)}
-                        className="rounded-lg border border-slate-300 bg-white px-3.5 py-1.5 text-xs font-medium text-slate-700"
                       >
                         Cancelar
-                      </button>
+                      </Button>
                     </div>
                   </div>
                 )}
 
                 {/* Formulario inline de baja (sin borrar el registro) */}
                 {bajaId === u.id && (
-                  <div className="space-y-3 rounded-lg border border-amber-200 bg-amber-50/70 p-4 text-sm">
-                    <p className="text-xs font-semibold text-amber-900">
+                  <div className="space-y-3 rounded-control border border-unimet-orange-100 bg-unimet-orange-50/70 p-4 text-sm">
+                    <p className="text-xs font-semibold text-unimet-orange-ink">
                       Registrar baja de {u.codigo} (la unidad sale del catálogo y conserva su
                       historial)
                     </p>
                     <div className="grid gap-3 sm:grid-cols-3">
                       <div>
-                        <label className="block text-xs font-medium text-slate-700">Motivo</label>
+                        <label className="block text-xs font-semibold text-ink">Motivo</label>
                         <select
                           value={formBaja.motivo}
                           onChange={(e) => setFormBaja({ ...formBaja, motivo: e.target.value })}
-                          className="mt-1 w-full rounded-lg border border-slate-300 bg-white px-3 py-2 text-sm"
+                          className={CAMPO}
                         >
                           <option value="alquilada">Alquilada</option>
                           <option value="retirada">Retirada por el proveedor</option>
@@ -360,7 +370,7 @@ export default function TabUnidades({ unidades, onRefrescar }) {
 
                       {formBaja.motivo === 'alquilada' && (
                         <div>
-                          <label className="block text-xs font-medium text-slate-700">
+                          <label className="block text-xs font-semibold text-ink">
                             ¿Alquilada a estudiante UNIMET?
                           </label>
                           <select
@@ -368,7 +378,7 @@ export default function TabUnidades({ unidades, onRefrescar }) {
                             onChange={(e) =>
                               setFormBaja({ ...formBaja, alquilada_a_unimet: e.target.value })
                             }
-                            className="mt-1 w-full rounded-lg border border-slate-300 bg-white px-3 py-2 text-sm"
+                            className={CAMPO}
                           >
                             <option value="si">Sí, estudiante UNIMET</option>
                             <option value="no">No</option>
@@ -377,37 +387,39 @@ export default function TabUnidades({ unidades, onRefrescar }) {
                       )}
 
                       <div>
-                        <label className="block text-xs font-medium text-slate-700">
+                        <label className="block text-xs font-semibold text-ink">
                           Comentario (opcional)
                         </label>
                         <input
                           type="text"
                           value={formBaja.comentario}
                           onChange={(e) => setFormBaja({ ...formBaja, comentario: e.target.value })}
-                          className="mt-1 w-full rounded-lg border border-slate-300 bg-white px-3 py-2 text-sm"
+                          className={CAMPO}
                         />
                       </div>
                     </div>
-                    <div className="flex gap-2">
-                      <button
+                    <div className="flex flex-wrap gap-2">
+                      <Button
                         type="button"
+                        variant="primary"
+                        size="sm"
                         disabled={ocupada}
                         onClick={() => confirmarBaja(u.id)}
-                        className="rounded-lg bg-amber-700 px-3.5 py-1.5 text-xs font-semibold text-white hover:bg-amber-800"
                       >
                         Confirmar baja
-                      </button>
-                      <button
+                      </Button>
+                      <Button
                         type="button"
+                        variant="outline"
+                        size="sm"
                         onClick={() => setBajaId(null)}
-                        className="rounded-lg border border-slate-300 bg-white px-3.5 py-1.5 text-xs font-medium text-slate-700"
                       >
                         Cancelar
-                      </button>
+                      </Button>
                     </div>
                   </div>
                 )}
-              </article>
+              </Card>
             );
           })}
         </div>

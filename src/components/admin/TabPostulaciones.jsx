@@ -1,5 +1,7 @@
 import { useState } from 'react';
+import { Camera, Check, ClipboardCheck, X } from 'lucide-react';
 import { supabase } from '../../lib/supabase';
+import Card from '../ui/Card';
 
 function firstOf(value) {
   return Array.isArray(value) ? value[0] : value;
@@ -77,9 +79,17 @@ export default function TabPostulaciones({ unidades, adminId, onRefrescar }) {
 
   if (pendientes.length === 0) {
     return (
-      <div className="rounded-xl border border-slate-200 bg-white p-8 text-center text-sm text-slate-600">
-        No hay postulaciones pendientes por revisar en este momento.
-      </div>
+      <Card className="border border-line p-8 text-center">
+        <ClipboardCheck
+          aria-hidden="true"
+          strokeWidth={1.5}
+          className="mx-auto size-9 text-emerald-600"
+        />
+        <p className="mt-3 text-base font-semibold text-ink">Todo al día</p>
+        <p className="mt-1 text-sm text-ink-muted">
+          No hay postulaciones pendientes por revisar en este momento.
+        </p>
+      </Card>
     );
   }
 
@@ -88,7 +98,7 @@ export default function TabPostulaciones({ unidades, adminId, onRefrescar }) {
       {errorMsg && (
         <div
           role="alert"
-          className="rounded-xl border border-red-200 bg-red-50 p-3.5 text-sm text-red-700"
+          className="rounded-control border border-red-200 bg-red-50 p-3.5 text-sm text-red-700"
         >
           {errorMsg}
         </div>
@@ -113,27 +123,27 @@ export default function TabPostulaciones({ unidades, adminId, onRefrescar }) {
         const ocupada = procesandoId === u.id;
 
         return (
-          <article
-            key={u.id}
-            className="space-y-4 rounded-xl border border-slate-200 bg-white p-5 shadow-xs"
-          >
-            <div className="flex flex-wrap items-start justify-between gap-3 border-b border-slate-200 pb-3">
+          <Card key={u.id} as="article" className="space-y-4 border border-line p-5 sm:p-6">
+            <div className="flex flex-wrap items-start justify-between gap-3 border-b border-line pb-4">
               <div>
                 <div className="flex flex-wrap items-center gap-2">
-                  <span className="rounded bg-slate-100 px-2 py-0.5 font-mono text-xs font-bold text-unimet-blue">
+                  <span className="rounded bg-surface-strong px-2 py-0.5 font-mono text-xs font-bold text-unimet-blue">
                     {u.codigo}
                   </span>
-                  <span className="rounded-full bg-amber-100 px-2.5 py-0.5 text-xs font-semibold text-amber-800">
+                  <span className="rounded-full bg-unimet-orange-100 px-2.5 py-0.5 text-xs font-semibold text-unimet-orange-ink">
                     Pendiente
                   </span>
-                  <span className="text-xs text-slate-500">
+                  <span className="text-xs text-ink-subtle">
                     Postulada: {new Date(u.creado_en).toLocaleDateString('es-VE')}
                   </span>
                 </div>
                 <h3 className="mt-1.5 text-lg font-bold text-unimet-blue">{u.titulo}</h3>
-                <p className="text-sm text-slate-600">
-                  {zona?.nombre || 'Sin zona'} · ${Number(u.precio_mensual).toFixed(2)}/mes ·{' '}
-                  {u.tipo_unidad.replaceAll('_', ' ')} · Capacidad {u.capacidad} ·{' '}
+                <p className="mt-0.5 text-sm text-ink-muted">
+                  {zona?.nombre || 'Sin zona'} ·{' '}
+                  <strong className="tabular-nums text-ink">
+                    ${Number(u.precio_mensual).toFixed(2)}/mes
+                  </strong>{' '}
+                  · {u.tipo_unidad.replaceAll('_', ' ')} · Capacidad {u.capacidad} ·{' '}
                   {u.bano_privado ? 'Baño privado' : 'Baño compartido'} · Sexo: {u.sexo_aceptado}
                 </p>
               </div>
@@ -143,8 +153,9 @@ export default function TabPostulaciones({ unidades, adminId, onRefrescar }) {
                   type="button"
                   disabled={ocupada}
                   onClick={() => handleAprobar(u.id)}
-                  className="rounded-lg bg-emerald-600 px-4 py-2 text-sm font-semibold text-white hover:bg-emerald-700 disabled:opacity-50"
+                  className="inline-flex min-h-10 items-center gap-1.5 rounded-control bg-emerald-700 px-4 py-2 text-sm font-semibold text-white transition-colors hover:bg-emerald-800 disabled:opacity-50"
                 >
+                  <Check aria-hidden="true" className="size-4" />
                   {ocupada ? 'Procesando…' : 'Aprobar y publicar'}
                 </button>
                 <button
@@ -155,8 +166,9 @@ export default function TabPostulaciones({ unidades, adminId, onRefrescar }) {
                     setMotivoRechazo('');
                     setErrorMsg('');
                   }}
-                  className="rounded-lg border border-red-300 bg-white px-4 py-2 text-sm font-semibold text-red-700 hover:bg-red-50 disabled:opacity-50"
+                  className="inline-flex min-h-10 items-center gap-1.5 rounded-control border border-red-200 bg-white px-4 py-2 text-sm font-semibold text-red-700 transition-colors hover:bg-red-50 disabled:opacity-50"
                 >
+                  <X aria-hidden="true" className="size-4" />
                   Rechazar
                 </button>
               </div>
@@ -164,12 +176,12 @@ export default function TabPostulaciones({ unidades, adminId, onRefrescar }) {
 
             {/* Panel de motivo obligatorio al rechazar */}
             {rechazoActivoId === u.id && (
-              <div className="rounded-lg border border-red-200 bg-red-50/70 p-4">
+              <div className="rounded-control border border-red-200 bg-red-50/70 p-4">
                 <label
                   htmlFor={`motivo-${u.id}`}
                   className="block text-xs font-semibold text-red-800"
                 >
-                  Motivo del rechazo (obligatorio — queda en el historial de revisión)
+                  Motivo del rechazo (obligatorio, queda en el historial de revisión)
                 </label>
                 <textarea
                   id={`motivo-${u.id}`}
@@ -177,21 +189,21 @@ export default function TabPostulaciones({ unidades, adminId, onRefrescar }) {
                   value={motivoRechazo}
                   onChange={(e) => setMotivoRechazo(e.target.value)}
                   placeholder="Ej. Faltan fotos del baño o dirección incompleta"
-                  className="mt-1.5 w-full rounded-lg border border-red-300 bg-white px-3 py-2 text-sm focus:outline-none"
+                  className="mt-1.5 w-full rounded-control border border-red-300 bg-white px-3 py-2 text-sm text-ink focus:border-red-500 focus:outline-none"
                 />
-                <div className="mt-2.5 flex gap-2">
+                <div className="mt-2.5 flex flex-wrap gap-2">
                   <button
                     type="button"
                     disabled={ocupada}
                     onClick={() => handleConfirmarRechazo(u.id)}
-                    className="rounded-lg bg-red-600 px-3.5 py-1.5 text-xs font-semibold text-white hover:bg-red-700 disabled:opacity-50"
+                    className="min-h-9 rounded-control bg-red-700 px-3.5 py-1.5 text-xs font-semibold text-white transition-colors hover:bg-red-800 disabled:opacity-50"
                   >
                     Confirmar rechazo
                   </button>
                   <button
                     type="button"
                     onClick={() => setRechazoActivoId(null)}
-                    className="rounded-lg border border-slate-300 bg-white px-3.5 py-1.5 text-xs font-medium text-slate-700"
+                    className="min-h-9 rounded-control border border-line bg-white px-3.5 py-1.5 text-xs font-semibold text-ink hover:bg-surface"
                   >
                     Cancelar
                   </button>
@@ -201,9 +213,9 @@ export default function TabPostulaciones({ unidades, adminId, onRefrescar }) {
 
             {/* Detalles completos: Proveedor + Inmueble + Unidad */}
             <div className="grid gap-4 text-xs sm:grid-cols-2">
-              <div className="rounded-lg bg-slate-50 p-3.5">
+              <div className="rounded-control border border-line bg-surface p-3.5">
                 <p className="font-semibold text-unimet-blue">Proveedor (datos privados)</p>
-                <p className="mt-1 text-slate-700">
+                <p className="mt-1 text-ink">
                   <strong>
                     {prov?.tipo_proveedor === 'N'
                       ? `${pn?.nombres || ''} ${pn?.apellidos || ''}`
@@ -212,26 +224,27 @@ export default function TabPostulaciones({ unidades, adminId, onRefrescar }) {
                   ({prov?.tipo_documento}-{prov?.documento})
                 </p>
                 {prov?.tipo_proveedor === 'O' && org?.persona_contacto && (
-                  <p className="text-slate-600">Contacto: {org.persona_contacto}</p>
+                  <p className="text-ink-muted">Contacto: {org.persona_contacto}</p>
                 )}
-                <p className="mt-0.5 text-slate-600">
+                <p className="mt-0.5 text-ink-muted">
                   {prov?.correo} · Móvil: {prov?.telefono_movil}
                   {prov?.telefono_local ? ` · Local: ${prov.telefono_local}` : ''}
                 </p>
                 {pn?.foto_path && (
-                  <div className="mt-2">
+                  <div className="mt-2.5">
                     {fotosFirmadas[u.id] ? (
                       <img
                         src={fotosFirmadas[u.id]}
                         alt="Foto del proveedor"
-                        className="h-14 w-14 rounded-full border border-slate-300 object-cover"
+                        className="size-14 rounded-full border border-line object-cover shadow-soft"
                       />
                     ) : (
                       <button
                         type="button"
                         onClick={() => handleVerFotoProveedor(u.id, pn.foto_path)}
-                        className="font-semibold text-unimet-orange-dark underline"
+                        className="inline-flex items-center gap-1.5 font-semibold text-unimet-orange-ink hover:underline"
                       >
+                        <Camera aria-hidden="true" className="size-3.5" />
                         Ver foto del proveedor (con consentimiento)
                       </button>
                     )}
@@ -239,47 +252,47 @@ export default function TabPostulaciones({ unidades, adminId, onRefrescar }) {
                 )}
               </div>
 
-              <div className="rounded-lg bg-slate-50 p-3.5">
+              <div className="rounded-control border border-line bg-surface p-3.5">
                 <p className="font-semibold text-unimet-blue">Inmueble y condiciones</p>
-                <p className="mt-1 text-slate-700">
+                <p className="mt-1 text-ink">
                   <strong>Dirección:</strong> {inm?.direccion}
                 </p>
-                <p className="text-slate-600">
+                <p className="text-ink-muted">
                   <strong>Referencia:</strong> {inm?.punto_referencia}
                 </p>
-                <p className="mt-1 text-slate-600">
+                <p className="mt-1 text-ink-muted">
                   Depósito: {u.meses_deposito} mes(es) · Adelanto: {u.meses_adelantados} mes(es)
                   {u.duracion_contrato_meses ? ` · Contrato: ${u.duracion_contrato_meses} m` : ''}
                 </p>
                 {servicios.length > 0 && (
-                  <p className="mt-1 text-slate-600">
+                  <p className="mt-1 text-ink-muted">
                     <strong>Servicios:</strong> {servicios.join(', ')}
                   </p>
                 )}
                 {comodidades.length > 0 && (
-                  <p className="text-slate-600">
+                  <p className="text-ink-muted">
                     <strong>Comodidades:</strong> {comodidades.join(', ')}
                   </p>
                 )}
                 {pagos.length > 0 && (
-                  <p className="text-slate-600">
+                  <p className="text-ink-muted">
                     <strong>Pagos:</strong> {pagos.join(', ')}
                   </p>
                 )}
               </div>
             </div>
 
-            {u.descripcion && <p className="text-sm text-slate-700">{u.descripcion}</p>}
+            {u.descripcion && <p className="text-sm text-ink-muted">{u.descripcion}</p>}
 
             {fotos.length > 0 && (
-              <div className="flex flex-wrap gap-2">
+              <div className="flex flex-wrap gap-2.5">
                 {fotos.map((img) => (
                   <a
                     key={`${u.id}-${img.orden}`}
                     href={img.ruta}
                     target="_blank"
                     rel="noreferrer"
-                    className="block overflow-hidden rounded-lg border border-slate-200"
+                    className="block overflow-hidden rounded-control border border-line transition-opacity hover:opacity-90"
                   >
                     <img
                       src={img.ruta}
@@ -290,7 +303,7 @@ export default function TabPostulaciones({ unidades, adminId, onRefrescar }) {
                 ))}
               </div>
             )}
-          </article>
+          </Card>
         );
       })}
     </div>

@@ -1,15 +1,36 @@
+import { useEffect, useState } from 'react';
 import { Link } from 'react-router-dom';
 import { ArrowRight } from 'lucide-react';
 import ResidenceCard from '../ui/ResidenceCard';
 import { DEMO_RESIDENCIAS } from '../../data/demoResidencias';
+import { listarUnidades } from '../../lib/catalogo';
+import { isSupabaseConfigured } from '../../lib/supabase';
 
 /*
  * Fila de residencias destacadas, justo debajo del hero.
- * Por ahora usa los datos de prueba; con Supabase serán unidades aprobadas.
+ * Muestra las 4 unidades aprobadas más recientes de Supabase. Si Supabase no está
+ * configurado usa los datos de prueba; si falla o no hay unidades, la sección no se muestra.
  * Título compacto (sin descripción) para que en una laptop se vean
  * las fotos sin hacer scroll.
  */
-export default function Destacadas({ residencias = DEMO_RESIDENCIAS }) {
+const CANTIDAD = 4;
+
+export default function Destacadas() {
+  const [residencias, setResidencias] = useState(isSupabaseConfigured ? null : DEMO_RESIDENCIAS);
+
+  useEffect(() => {
+    if (!isSupabaseConfigured) return undefined;
+    let activo = true;
+    listarUnidades({ limite: CANTIDAD })
+      .then((items) => activo && setResidencias(items))
+      .catch(() => activo && setResidencias([]));
+    return () => {
+      activo = false;
+    };
+  }, []);
+
+  if (residencias?.length === 0) return null;
+
   return (
     <section
       aria-labelledby="destacadas-titulo"
@@ -33,9 +54,15 @@ export default function Destacadas({ residencias = DEMO_RESIDENCIAS }) {
       </div>
 
       <div className="grid gap-x-6 gap-y-10 sm:grid-cols-2 lg:grid-cols-4">
-        {residencias.map((r) => (
-          <ResidenceCard key={r.id} residencia={r} />
-        ))}
+        {residencias
+          ? residencias.map((r) => <ResidenceCard key={r.id} residencia={r} />)
+          : Array.from({ length: CANTIDAD }, (_, i) => (
+              <div key={i} aria-hidden="true" className="animate-pulse">
+                <div className="aspect-4/3 rounded-card bg-surface-strong" />
+                <div className="mt-4 h-5 w-28 rounded-full bg-surface-strong" />
+                <div className="mt-3 h-6 w-4/5 rounded bg-surface-strong" />
+              </div>
+            ))}
       </div>
     </section>
   );

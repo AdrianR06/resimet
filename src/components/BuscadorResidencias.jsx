@@ -1,15 +1,16 @@
 import { useNavigate } from 'react-router-dom';
 import { ChevronDown, Search } from 'lucide-react';
 import Button from './ui/Button';
-import { PRECIOS_MAXIMOS, TIPOS_UNIDAD, ZONAS } from '../data/opciones';
+import { PRECIOS_MAXIMOS, TIPOS_UNIDAD } from '../data/opciones';
+import { useZonas } from '../lib/useZonas';
 
 /*
  * Buscador de residencias (zona, tipo de unidad y precio máximo).
  *
  * Al enviarlo lleva a /catalogo con los filtros en la URL, por ejemplo:
- *   /catalogo?zona=la-urbina&tipo=anexo-completo&precioMax=300
+ *   /catalogo?zona=la-urbina&tipo=anexo&precioMax=300
  * Los campos que quedan en "Cualquiera" no se agregan a la URL.
- * El catálogo leerá esos parámetros para filtrar (tarjeta del catálogo).
+ * El catálogo lee esos mismos parámetros para filtrar. Las zonas salen de la tabla `zona`.
  *
  * Escritorio: una sola fila. Móvil: los campos se apilan en vertical.
  */
@@ -37,6 +38,7 @@ const SELECT =
 
 export default function BuscadorResidencias() {
   const navigate = useNavigate();
+  const { zonas } = useZonas();
 
   function handleSubmit(event) {
     event.preventDefault();
@@ -59,7 +61,7 @@ export default function BuscadorResidencias() {
       <Campo id="buscar-zona" label="Zona">
         <select id="buscar-zona" name="zona" defaultValue="" className={SELECT}>
           <option value="">Cualquier zona</option>
-          {ZONAS.map((z) => (
+          {zonas.map((z) => (
             <option key={z.valor} value={z.valor}>
               {z.etiqueta}
             </option>

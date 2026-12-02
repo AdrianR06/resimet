@@ -1,5 +1,14 @@
 import { useEffect, useState } from 'react';
-import { Link, useSearchParams } from 'react-router-dom';
+import { useSearchParams } from 'react-router-dom';
+import {
+  ArrowLeft,
+  ArrowRight,
+  Building2,
+  Check,
+  CircleCheck,
+  FileMinus2,
+  Send,
+} from 'lucide-react';
 import { isSupabaseConfigured, supabase } from '../lib/supabase';
 import { compressImageFile } from '../lib/imageCompression';
 import {
@@ -10,6 +19,9 @@ import {
   validarPasoProveedor,
   validarPasoUnidades,
 } from '../lib/postulacionValidation';
+import Button from '../components/ui/Button';
+import Card from '../components/ui/Card';
+import SectionTitle from '../components/ui/SectionTitle';
 import PasoProveedor from '../components/formularios/PasoProveedor';
 import PasoInmueble from '../components/formularios/PasoInmueble';
 import PasoUnidades from '../components/formularios/PasoUnidades';
@@ -283,34 +295,39 @@ export default function Formularios() {
   if (resultado) {
     const codigos = Array.isArray(resultado.codigos) ? resultado.codigos : [];
     return (
-      <section className="mx-auto max-w-2xl rounded-2xl border border-emerald-200 bg-white p-8 shadow-xs">
-        <span className="inline-block rounded-full bg-emerald-50 px-3 py-1 text-xs font-semibold text-emerald-700">
-          Postulación recibida
-        </span>
-        <h1 className="mt-3 text-2xl font-bold text-unimet-blue">
-          ¡Gracias por postular tu residencia en RESIMET!
+      <Card
+        as="section"
+        role="status"
+        className="entrada mx-auto max-w-2xl border border-emerald-200 p-6 sm:p-8"
+      >
+        <div className="flex items-center gap-2 text-emerald-700">
+          <CircleCheck aria-hidden="true" strokeWidth={1.75} className="size-6 shrink-0" />
+          <span className="text-label uppercase">Postulación recibida</span>
+        </div>
+        <h1 className="mt-3 text-h2 text-unimet-blue">
+          Gracias por postular tu residencia en RESIMET
         </h1>
-        <p className="mt-2 text-sm text-slate-600">
+        <p className="mt-2 text-sm text-ink-muted">
           Tu información quedó registrada en estado <strong>pendiente de revisión</strong>. El
           equipo de la DDBE verificará los datos antes de publicarla en el catálogo.
         </p>
 
         {codigos.length > 0 && (
-          <div className="mt-5 rounded-xl border border-unimet-orange/30 bg-unimet-orange/5 p-4">
-            <p className="text-xs font-semibold uppercase tracking-wide text-unimet-orange-dark">
+          <div className="mt-5 rounded-control border border-unimet-orange-100 bg-unimet-orange-50/70 p-4">
+            <p className="text-label uppercase text-unimet-orange-ink">
               Guarda {codigos.length === 1 ? 'tu código de unidad' : 'tus códigos de unidad'}
             </p>
-            <div className="mt-2 flex flex-wrap gap-2">
+            <div className="mt-2.5 flex flex-wrap gap-2">
               {codigos.map((cod) => (
                 <span
                   key={cod}
-                  className="rounded-lg bg-white px-3 py-1.5 font-mono text-sm font-bold text-unimet-blue shadow-xs"
+                  className="rounded-control border border-line bg-white px-3 py-1.5 font-mono text-sm font-bold text-unimet-blue shadow-soft"
                 >
                   {cod}
                 </span>
               ))}
             </div>
-            <p className="mt-2 text-xs text-slate-600">
+            <p className="mt-2.5 text-xs text-ink-muted">
               Necesitarás este código junto con tu documento y correo si más adelante deseas dar de
               baja la unidad al alquilarla.
             </p>
@@ -318,21 +335,14 @@ export default function Formularios() {
         )}
 
         <div className="mt-6 flex flex-wrap gap-3">
-          <button
-            type="button"
-            onClick={handleNuevaPostulacion}
-            className="rounded-lg bg-unimet-blue px-4 py-2.5 text-sm font-semibold text-white hover:bg-unimet-blue-dark"
-          >
+          <Button variant="secondary" onClick={handleNuevaPostulacion}>
             Postular otro inmueble
-          </button>
-          <Link
-            to="/catalogo"
-            className="rounded-lg border border-slate-300 px-4 py-2.5 text-sm font-medium text-slate-700 hover:bg-slate-50"
-          >
+          </Button>
+          <Button variant="outline" to="/catalogo">
             Ver catálogo público
-          </Link>
+          </Button>
         </div>
-      </section>
+      </Card>
     );
   }
 
@@ -346,39 +356,42 @@ export default function Formularios() {
 
   return (
     <div className="mx-auto max-w-4xl space-y-6">
-      <header>
-        <span className="inline-block rounded-full bg-unimet-orange/10 px-3 py-1 text-xs font-semibold text-unimet-orange-dark">
-          Proveedores · Sin necesidad de crear cuenta
-        </span>
-        <h1 className="mt-2 text-3xl font-bold tracking-tight text-unimet-blue">
-          Formularios para proveedores
-        </h1>
-        <p className="mt-2 text-sm text-slate-600">
-          Postula nuevos alojamientos para revisión de la DDBE o reporta la baja de una unidad ya
-          publicada.
-        </p>
+      <header className="entrada space-y-5">
+        <SectionTitle
+          as="h1"
+          eyebrow="Proveedores · Sin necesidad de crear cuenta"
+          title="Formularios para proveedores"
+          description="Postula nuevos alojamientos para revisión de la DDBE o reporta la baja de una unidad ya publicada."
+        />
 
-        <nav aria-label="Tipo de trámite de proveedor" className="mt-5 flex flex-wrap gap-2">
+        <nav
+          aria-label="Tipo de trámite de proveedor"
+          className="inline-flex flex-wrap gap-2 rounded-card border border-line bg-white p-1.5 shadow-soft"
+        >
           <button
             type="button"
             onClick={() => cambiarModo('postular')}
-            className={`rounded-control px-4 py-2 text-sm font-semibold transition-colors ${
+            aria-current={modo === 'postular' ? 'page' : undefined}
+            className={`inline-flex min-h-11 items-center gap-2 rounded-control px-4 py-2 text-sm font-semibold transition-colors ${
               modo === 'postular'
                 ? 'bg-unimet-blue text-white'
-                : 'border border-line bg-white text-ink hover:border-unimet-blue'
+                : 'text-ink hover:bg-surface hover:text-unimet-blue'
             }`}
           >
+            <Building2 aria-hidden="true" strokeWidth={1.75} className="size-4 shrink-0" />
             Postular una residencia
           </button>
           <button
             type="button"
             onClick={() => cambiarModo('baja')}
-            className={`rounded-control px-4 py-2 text-sm font-semibold transition-colors ${
+            aria-current={modo === 'baja' ? 'page' : undefined}
+            className={`inline-flex min-h-11 items-center gap-2 rounded-control px-4 py-2 text-sm font-semibold transition-colors ${
               modo === 'baja'
                 ? 'bg-unimet-blue text-white'
-                : 'border border-line bg-white text-ink hover:border-unimet-blue'
+                : 'text-ink hover:bg-surface hover:text-unimet-blue'
             }`}
           >
+            <FileMinus2 aria-hidden="true" strokeWidth={1.75} className="size-4 shrink-0" />
             Dar de baja una unidad
           </button>
         </nav>
@@ -387,45 +400,59 @@ export default function Formularios() {
       {!isSupabaseConfigured && (
         <div
           role="status"
-          className="rounded-xl border border-amber-200 bg-amber-50 p-4 text-sm text-amber-900"
+          className="rounded-control border border-unimet-orange-100 bg-unimet-orange-50 p-4 text-sm text-ink"
         >
-          <strong>Modo vista previa:</strong> configura las variables de Supabase en{' '}
-          <code>.env</code> para conectar los formularios con la base de datos.
+          <strong className="text-unimet-orange-ink">Modo vista previa:</strong> configura las
+          variables de Supabase en <code>.env</code> para conectar los formularios con la base de
+          datos.
         </div>
       )}
 
       {modo === 'baja' ? (
-        <FormularioBaja />
+        <div className="entrada">
+          <FormularioBaja />
+        </div>
       ) : (
         <>
           {errorCatalogos && (
             <div
               role="alert"
-              className="rounded-xl border border-red-200 bg-red-50 p-4 text-sm text-red-700"
+              className="rounded-control border border-red-200 bg-red-50 p-4 text-sm text-red-700"
             >
               {errorCatalogos}
             </div>
           )}
 
-          {/* Barra de pasos */}
+          {/* Barra de progreso del asistente */}
           <nav aria-label="Pasos de la postulación">
-            <ol className="grid grid-cols-2 gap-2 sm:grid-cols-4">
+            <ol className="grid grid-cols-2 gap-2.5 sm:grid-cols-4">
               {PASOS.map((item) => {
                 const activo = item.id === paso;
                 const completado = item.id < paso;
                 return (
                   <li
                     key={item.id}
-                    className={`rounded-xl border px-3.5 py-2.5 text-xs font-semibold transition-colors ${
+                    aria-current={activo ? 'step' : undefined}
+                    className={`flex items-center gap-2.5 rounded-control border px-3.5 py-2.5 text-xs font-semibold transition-colors ${
                       activo
-                        ? 'border-unimet-orange bg-unimet-orange text-white'
+                        ? 'border-unimet-blue bg-unimet-blue text-white shadow-soft'
                         : completado
-                          ? 'border-unimet-blue/30 bg-unimet-blue/5 text-unimet-blue'
-                          : 'border-slate-200 bg-white text-slate-500'
+                          ? 'border-unimet-blue-200 bg-unimet-blue-50 text-unimet-blue'
+                          : 'border-line bg-white text-ink-subtle'
                     }`}
                   >
-                    {completado ? '✓ ' : `${item.id}. `}
-                    {item.label}
+                    <span
+                      className={`inline-flex size-5 shrink-0 items-center justify-center rounded-full text-[11px] font-bold tabular-nums ${
+                        activo
+                          ? 'bg-unimet-orange text-ink'
+                          : completado
+                            ? 'bg-unimet-blue text-white'
+                            : 'bg-surface-strong text-ink-muted'
+                      }`}
+                    >
+                      {completado ? <Check aria-hidden="true" className="size-3" /> : item.id}
+                    </span>
+                    <span className="truncate">{item.label}</span>
                   </li>
                 );
               })}
@@ -433,49 +460,51 @@ export default function Formularios() {
           </nav>
 
           {/* Tarjeta principal del paso activo */}
-          <section className="rounded-2xl border border-slate-200 bg-white p-6 shadow-xs sm:p-8">
+          <Card as="section" className="border border-line p-6 sm:p-8">
             {cargandoCatalogos ? (
-              <p className="py-10 text-center text-sm text-slate-600">
+              <p className="py-10 text-center text-sm text-ink-muted">
                 Cargando zonas, servicios y comodidades…
               </p>
             ) : (
               <>
-                {paso === 1 && (
-                  <PasoProveedor
-                    proveedor={proveedor}
-                    errores={erroresProveedor}
-                    onChange={setProveedor}
-                  />
-                )}
-                {paso === 2 && (
-                  <PasoInmueble
-                    inmueble={inmueble}
-                    catalogos={catalogos}
-                    errores={erroresInmueble}
-                    onChange={setInmueble}
-                  />
-                )}
-                {paso === 3 && (
-                  <PasoUnidades
-                    unidades={unidades}
-                    catalogos={catalogos}
-                    erroresPorUnidad={erroresUnidades}
-                    onChange={setUnidades}
-                  />
-                )}
-                {paso === 4 && (
-                  <PasoResumen
-                    proveedor={proveedor}
-                    inmueble={inmueble}
-                    unidades={unidades}
-                    catalogos={catalogos}
-                  />
-                )}
+                <div key={paso} className="entrada">
+                  {paso === 1 && (
+                    <PasoProveedor
+                      proveedor={proveedor}
+                      errores={erroresProveedor}
+                      onChange={setProveedor}
+                    />
+                  )}
+                  {paso === 2 && (
+                    <PasoInmueble
+                      inmueble={inmueble}
+                      catalogos={catalogos}
+                      errores={erroresInmueble}
+                      onChange={setInmueble}
+                    />
+                  )}
+                  {paso === 3 && (
+                    <PasoUnidades
+                      unidades={unidades}
+                      catalogos={catalogos}
+                      erroresPorUnidad={erroresUnidades}
+                      onChange={setUnidades}
+                    />
+                  )}
+                  {paso === 4 && (
+                    <PasoResumen
+                      proveedor={proveedor}
+                      inmueble={inmueble}
+                      unidades={unidades}
+                      catalogos={catalogos}
+                    />
+                  )}
+                </div>
 
                 {errorEnvio && (
                   <div
                     role="alert"
-                    className="mt-6 rounded-xl border border-red-200 bg-red-50 p-3.5 text-sm text-red-700"
+                    className="mt-6 rounded-control border border-red-200 bg-red-50 p-3.5 text-sm text-red-700"
                   >
                     {errorEnvio}
                   </div>
@@ -484,45 +513,49 @@ export default function Formularios() {
                 {progresoEnvio && (
                   <div
                     role="status"
-                    className="mt-6 rounded-xl border border-unimet-blue/20 bg-unimet-blue/5 p-3.5 text-sm text-unimet-blue"
+                    className="mt-6 rounded-control border border-unimet-blue-200 bg-unimet-blue-50 p-3.5 text-sm font-medium text-unimet-blue"
                   >
                     {progresoEnvio}
                   </div>
                 )}
 
                 {/* Botonera inferior */}
-                <div className="mt-8 flex flex-wrap items-center justify-between gap-3 border-t border-slate-200 pt-5">
-                  <button
+                <div className="mt-8 flex flex-wrap items-center justify-between gap-3 border-t border-line pt-5">
+                  <Button
                     type="button"
+                    variant="outline"
+                    icon={ArrowLeft}
                     onClick={handleAnterior}
                     disabled={paso === 1 || enviando}
-                    className="rounded-lg border border-slate-300 px-4 py-2.5 text-sm font-medium text-slate-700 transition-colors hover:bg-slate-50 disabled:cursor-not-allowed disabled:opacity-40"
                   >
-                    ← Anterior
-                  </button>
+                    Anterior
+                  </Button>
 
                   {paso < 4 ? (
-                    <button
+                    <Button
                       type="button"
+                      variant="secondary"
+                      icon={ArrowRight}
+                      iconPosition="right"
                       onClick={handleSiguiente}
-                      className="rounded-lg bg-unimet-blue px-5 py-2.5 text-sm font-semibold text-white transition-colors hover:bg-unimet-blue-dark"
                     >
-                      Siguiente →
-                    </button>
+                      Siguiente
+                    </Button>
                   ) : (
-                    <button
+                    <Button
                       type="button"
+                      variant="primary"
+                      icon={Send}
                       onClick={handleEnviarPostulacion}
                       disabled={enviando || !isSupabaseConfigured}
-                      className="rounded-lg bg-unimet-orange px-6 py-2.5 text-sm font-semibold text-white transition-colors hover:bg-unimet-orange-dark disabled:cursor-not-allowed disabled:opacity-60"
                     >
                       {enviando ? 'Enviando postulación…' : 'Enviar postulación'}
-                    </button>
+                    </Button>
                   )}
                 </div>
               </>
             )}
-          </section>
+          </Card>
         </>
       )}
     </div>

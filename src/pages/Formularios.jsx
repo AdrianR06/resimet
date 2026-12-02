@@ -1,5 +1,5 @@
 import { useEffect, useState } from 'react';
-import { Link } from 'react-router-dom';
+import { Link, useSearchParams } from 'react-router-dom';
 import { isSupabaseConfigured, supabase } from '../lib/supabase';
 import { compressImageFile } from '../lib/imageCompression';
 import {
@@ -14,6 +14,7 @@ import PasoProveedor from '../components/formularios/PasoProveedor';
 import PasoInmueble from '../components/formularios/PasoInmueble';
 import PasoUnidades from '../components/formularios/PasoUnidades';
 import PasoResumen from '../components/formularios/PasoResumen';
+import FormularioBaja from '../components/formularios/FormularioBaja';
 
 const PASOS = [
   { id: 1, label: 'Proveedor' },
@@ -23,6 +24,9 @@ const PASOS = [
 ];
 
 export default function Formularios() {
+  const [searchParams, setSearchParams] = useSearchParams();
+  const modo = searchParams.get('tab') === 'baja' ? 'baja' : 'postular';
+
   const [paso, setPaso] = useState(1);
   const [catalogos, setCatalogos] = useState({
     zonas: [],
@@ -332,6 +336,14 @@ export default function Formularios() {
     );
   }
 
+  function cambiarModo(nuevoModo) {
+    if (nuevoModo === 'baja') {
+      setSearchParams({ tab: 'baja' });
+    } else {
+      setSearchParams({});
+    }
+  }
+
   return (
     <div className="mx-auto max-w-4xl space-y-6">
       <header>
@@ -339,12 +351,37 @@ export default function Formularios() {
           Proveedores · Sin necesidad de crear cuenta
         </span>
         <h1 className="mt-2 text-3xl font-bold tracking-tight text-unimet-blue">
-          Postular una residencia estudiantil
+          Formularios para proveedores
         </h1>
         <p className="mt-2 text-sm text-slate-600">
-          Completa los 4 pasos para ofrecer uno o varios alojamientos a estudiantes de la UNIMET.
-          Todas las postulaciones son verificadas por la DDBE antes de publicarse.
+          Postula nuevos alojamientos para revisión de la DDBE o reporta la baja de una unidad ya
+          publicada.
         </p>
+
+        <nav aria-label="Tipo de trámite de proveedor" className="mt-5 flex flex-wrap gap-2">
+          <button
+            type="button"
+            onClick={() => cambiarModo('postular')}
+            className={`rounded-control px-4 py-2 text-sm font-semibold transition-colors ${
+              modo === 'postular'
+                ? 'bg-unimet-blue text-white'
+                : 'border border-line bg-white text-ink hover:border-unimet-blue'
+            }`}
+          >
+            Postular una residencia
+          </button>
+          <button
+            type="button"
+            onClick={() => cambiarModo('baja')}
+            className={`rounded-control px-4 py-2 text-sm font-semibold transition-colors ${
+              modo === 'baja'
+                ? 'bg-unimet-blue text-white'
+                : 'border border-line bg-white text-ink hover:border-unimet-blue'
+            }`}
+          >
+            Dar de baja una unidad
+          </button>
+        </nav>
       </header>
 
       {!isSupabaseConfigured && (
@@ -353,135 +390,141 @@ export default function Formularios() {
           className="rounded-xl border border-amber-200 bg-amber-50 p-4 text-sm text-amber-900"
         >
           <strong>Modo vista previa:</strong> configura las variables de Supabase en{' '}
-          <code>.env</code> para cargar los catálogos reales y enviar postulaciones.
+          <code>.env</code> para conectar los formularios con la base de datos.
         </div>
       )}
 
-      {errorCatalogos && (
-        <div
-          role="alert"
-          className="rounded-xl border border-red-200 bg-red-50 p-4 text-sm text-red-700"
-        >
-          {errorCatalogos}
-        </div>
-      )}
-
-      {/* Barra de pasos */}
-      <nav aria-label="Pasos de la postulación">
-        <ol className="grid grid-cols-2 gap-2 sm:grid-cols-4">
-          {PASOS.map((item) => {
-            const activo = item.id === paso;
-            const completado = item.id < paso;
-            return (
-              <li
-                key={item.id}
-                className={`rounded-xl border px-3.5 py-2.5 text-xs font-semibold transition-colors ${
-                  activo
-                    ? 'border-unimet-orange bg-unimet-orange text-white'
-                    : completado
-                      ? 'border-unimet-blue/30 bg-unimet-blue/5 text-unimet-blue'
-                      : 'border-slate-200 bg-white text-slate-500'
-                }`}
-              >
-                {completado ? '✓ ' : `${item.id}. `}
-                {item.label}
-              </li>
-            );
-          })}
-        </ol>
-      </nav>
-
-      {/* Tarjeta principal del paso activo */}
-      <section className="rounded-2xl border border-slate-200 bg-white p-6 shadow-xs sm:p-8">
-        {cargandoCatalogos ? (
-          <p className="py-10 text-center text-sm text-slate-600">
-            Cargando zonas, servicios y comodidades…
-          </p>
-        ) : (
-          <>
-            {paso === 1 && (
-              <PasoProveedor
-                proveedor={proveedor}
-                errores={erroresProveedor}
-                onChange={setProveedor}
-              />
-            )}
-            {paso === 2 && (
-              <PasoInmueble
-                inmueble={inmueble}
-                catalogos={catalogos}
-                errores={erroresInmueble}
-                onChange={setInmueble}
-              />
-            )}
-            {paso === 3 && (
-              <PasoUnidades
-                unidades={unidades}
-                catalogos={catalogos}
-                erroresPorUnidad={erroresUnidades}
-                onChange={setUnidades}
-              />
-            )}
-            {paso === 4 && (
-              <PasoResumen
-                proveedor={proveedor}
-                inmueble={inmueble}
-                unidades={unidades}
-                catalogos={catalogos}
-              />
-            )}
-
-            {errorEnvio && (
-              <div
-                role="alert"
-                className="mt-6 rounded-xl border border-red-200 bg-red-50 p-3.5 text-sm text-red-700"
-              >
-                {errorEnvio}
-              </div>
-            )}
-
-            {progresoEnvio && (
-              <div
-                role="status"
-                className="mt-6 rounded-xl border border-unimet-blue/20 bg-unimet-blue/5 p-3.5 text-sm text-unimet-blue"
-              >
-                {progresoEnvio}
-              </div>
-            )}
-
-            {/* Botonera inferior */}
-            <div className="mt-8 flex flex-wrap items-center justify-between gap-3 border-t border-slate-200 pt-5">
-              <button
-                type="button"
-                onClick={handleAnterior}
-                disabled={paso === 1 || enviando}
-                className="rounded-lg border border-slate-300 px-4 py-2.5 text-sm font-medium text-slate-700 transition-colors hover:bg-slate-50 disabled:cursor-not-allowed disabled:opacity-40"
-              >
-                ← Anterior
-              </button>
-
-              {paso < 4 ? (
-                <button
-                  type="button"
-                  onClick={handleSiguiente}
-                  className="rounded-lg bg-unimet-blue px-5 py-2.5 text-sm font-semibold text-white transition-colors hover:bg-unimet-blue-dark"
-                >
-                  Siguiente →
-                </button>
-              ) : (
-                <button
-                  type="button"
-                  onClick={handleEnviarPostulacion}
-                  disabled={enviando || !isSupabaseConfigured}
-                  className="rounded-lg bg-unimet-orange px-6 py-2.5 text-sm font-semibold text-white transition-colors hover:bg-unimet-orange-dark disabled:cursor-not-allowed disabled:opacity-60"
-                >
-                  {enviando ? 'Enviando postulación…' : 'Enviar postulación'}
-                </button>
-              )}
+      {modo === 'baja' ? (
+        <FormularioBaja />
+      ) : (
+        <>
+          {errorCatalogos && (
+            <div
+              role="alert"
+              className="rounded-xl border border-red-200 bg-red-50 p-4 text-sm text-red-700"
+            >
+              {errorCatalogos}
             </div>
-          </>
-        )}
-      </section>
+          )}
+
+          {/* Barra de pasos */}
+          <nav aria-label="Pasos de la postulación">
+            <ol className="grid grid-cols-2 gap-2 sm:grid-cols-4">
+              {PASOS.map((item) => {
+                const activo = item.id === paso;
+                const completado = item.id < paso;
+                return (
+                  <li
+                    key={item.id}
+                    className={`rounded-xl border px-3.5 py-2.5 text-xs font-semibold transition-colors ${
+                      activo
+                        ? 'border-unimet-orange bg-unimet-orange text-white'
+                        : completado
+                          ? 'border-unimet-blue/30 bg-unimet-blue/5 text-unimet-blue'
+                          : 'border-slate-200 bg-white text-slate-500'
+                    }`}
+                  >
+                    {completado ? '✓ ' : `${item.id}. `}
+                    {item.label}
+                  </li>
+                );
+              })}
+            </ol>
+          </nav>
+
+          {/* Tarjeta principal del paso activo */}
+          <section className="rounded-2xl border border-slate-200 bg-white p-6 shadow-xs sm:p-8">
+            {cargandoCatalogos ? (
+              <p className="py-10 text-center text-sm text-slate-600">
+                Cargando zonas, servicios y comodidades…
+              </p>
+            ) : (
+              <>
+                {paso === 1 && (
+                  <PasoProveedor
+                    proveedor={proveedor}
+                    errores={erroresProveedor}
+                    onChange={setProveedor}
+                  />
+                )}
+                {paso === 2 && (
+                  <PasoInmueble
+                    inmueble={inmueble}
+                    catalogos={catalogos}
+                    errores={erroresInmueble}
+                    onChange={setInmueble}
+                  />
+                )}
+                {paso === 3 && (
+                  <PasoUnidades
+                    unidades={unidades}
+                    catalogos={catalogos}
+                    erroresPorUnidad={erroresUnidades}
+                    onChange={setUnidades}
+                  />
+                )}
+                {paso === 4 && (
+                  <PasoResumen
+                    proveedor={proveedor}
+                    inmueble={inmueble}
+                    unidades={unidades}
+                    catalogos={catalogos}
+                  />
+                )}
+
+                {errorEnvio && (
+                  <div
+                    role="alert"
+                    className="mt-6 rounded-xl border border-red-200 bg-red-50 p-3.5 text-sm text-red-700"
+                  >
+                    {errorEnvio}
+                  </div>
+                )}
+
+                {progresoEnvio && (
+                  <div
+                    role="status"
+                    className="mt-6 rounded-xl border border-unimet-blue/20 bg-unimet-blue/5 p-3.5 text-sm text-unimet-blue"
+                  >
+                    {progresoEnvio}
+                  </div>
+                )}
+
+                {/* Botonera inferior */}
+                <div className="mt-8 flex flex-wrap items-center justify-between gap-3 border-t border-slate-200 pt-5">
+                  <button
+                    type="button"
+                    onClick={handleAnterior}
+                    disabled={paso === 1 || enviando}
+                    className="rounded-lg border border-slate-300 px-4 py-2.5 text-sm font-medium text-slate-700 transition-colors hover:bg-slate-50 disabled:cursor-not-allowed disabled:opacity-40"
+                  >
+                    ← Anterior
+                  </button>
+
+                  {paso < 4 ? (
+                    <button
+                      type="button"
+                      onClick={handleSiguiente}
+                      className="rounded-lg bg-unimet-blue px-5 py-2.5 text-sm font-semibold text-white transition-colors hover:bg-unimet-blue-dark"
+                    >
+                      Siguiente →
+                    </button>
+                  ) : (
+                    <button
+                      type="button"
+                      onClick={handleEnviarPostulacion}
+                      disabled={enviando || !isSupabaseConfigured}
+                      className="rounded-lg bg-unimet-orange px-6 py-2.5 text-sm font-semibold text-white transition-colors hover:bg-unimet-orange-dark disabled:cursor-not-allowed disabled:opacity-60"
+                    >
+                      {enviando ? 'Enviando postulación…' : 'Enviar postulación'}
+                    </button>
+                  )}
+                </div>
+              </>
+            )}
+          </section>
+        </>
+      )}
     </div>
   );
 }

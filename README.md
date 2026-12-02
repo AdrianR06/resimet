@@ -77,3 +77,21 @@ Abre la URL que muestra Vite en consola (por defecto `http://localhost:5173`).
 3. Antes de subir, ejecuta `npm run lint` y `npm run build`.
 4. Abre un **Pull Request** hacia `main` con el enlace a tu tarjeta de Trello y revisa la vista previa de Vercel.
 5. **Privacidad:** este repositorio es público. Nunca subas archivos `.env`, hojas de cálculo reales, cédulas ni fotos personales.
+
+## Mantenimiento automático (Auto-ping de Supabase)
+
+El plan gratuito de Supabase pausa proyectos tras 7 días sin tráfico. Para evitarlo, el workflow [`.github/workflows/supabase-keepalive.yml`](.github/workflows/supabase-keepalive.yml) ejecuta una consulta liviana (`GET /rest/v1/zona?select=id&limit=1`) cada **3 días** a las 10:00 UTC.
+
+### Configuración (una sola vez en GitHub)
+
+En **Settings → Secrets and variables → Actions → New repository secret**, agrega:
+
+- `VITE_SUPABASE_URL` — URL del proyecto de Supabase.
+- `VITE_SUPABASE_ANON_KEY` — clave pública (`publishable` / `anon`) de Supabase.
+
+### Cómo verificar que funciona
+
+1. Abre la pestaña **Actions** del repositorio en GitHub.
+2. Selecciona **Supabase Keep-Alive** en la columna izquierda.
+3. Haz clic en **Run workflow → Run workflow**.
+4. Confirma que el paso **Consultar tabla pública zona** termine en verde mostrando `Respuesta HTTP de Supabase: 200`.

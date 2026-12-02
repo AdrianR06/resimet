@@ -1,0 +1,40 @@
+name: Supabase Keep-Alive
+
+on:
+  # Consulta liviana cada 3 días a las 10:00 UTC (06:00 VET) para evitar
+  # que el plan gratuito de Supabase pause el proyecto por inactividad.
+  schedule:
+    - cron: '0 10 */3 * *'
+  # Permite disparar una prueba manual desde la pestaña Actions de GitHub.
+  workflow_dispatch:
+
+jobs:
+  ping:
+    runs-on: ubuntu-latest
+    steps:
+      - name: Verificar secretos configurados
+        env:
+          SUPABASE_URL: ${{ secrets.VITE_SUPABASE_URL }}
+          SUPABASE_ANON_KEY: ${{ secrets.VITE_SUPABASE_ANON_KEY }}
+        run: |
+          if [ -z "$SUPABASE_URL" ] || [ -z "$SUPABASE_ANON_KEY" ]; then
+            echo "::error::Faltan los secretos VITE_SUPABASE_URL y/o VITE_SUPABASE_ANON_KEY en GitHub -> Settings -> Secrets and variables -> Actions."
+            exit 1
+          fi
+
+      - name: Consultar tabla pública zona (limit=1)
+        env:
+          SUPABASE_URL: ${{ secrets.VITE_SUPABASE_URL }}
+          SUPABASE_ANON_KEY: ${{ secrets.VITE_SUPABASE_ANON_KEY }}
+        run: |
+          HTTP_STATUS=$(curl -sS -o /tmp/ping_response.json -w "%{http_code}" \
+            "${SUPABASE_URL}/rest/v1/zona?select=id&limit=1" \
+            -H "apikey: ${SUPABASE_ANON_KEY}" \
+            -H "Accept: application/json")
+          echo "Respuesta HTTP de Supabase: ${HTTP_STATUS}"
+          if [ "$HTTP_STATUS" -ne 200 ]; then
+            echo "::error::El auto-ping falló con HTTP ${HTTP_STATUS}"
+            cat /tmp/ping_response.json
+            exit 1
+          fi
+          echo "Auto-ping exitoso: base de datos activa."

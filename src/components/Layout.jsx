@@ -50,7 +50,7 @@ export default function Layout() {
         </div>
       </header>
 
-      <main className="mx-auto w-full max-w-6xl flex-1 px-4 pt-page pb-block">
+      <main className="mx-auto w-full max-w-6xl flex-1 px-4 pt-page pb-panel">
         {/* Aquí React Router renderiza la página correspondiente a la URL activa */}
         <Outlet />
       </main>

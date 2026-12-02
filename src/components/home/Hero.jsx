@@ -1,81 +1,92 @@
-import { Building2, ClipboardCheck, ShieldCheck } from 'lucide-react';
 import BuscadorResidencias from '../BuscadorResidencias';
 import { unsplash } from '../../data/demoResidencias';
 
 /*
- * Hero de la página de inicio, a todo lo ancho.
+ * Hero del inicio ("Visto bueno").
  *
- * Capas, de atrás hacia adelante:
- *   1. Foto de una habitación (Unsplash, sin personas). Para cambiarla, cambia FOTO_HERO.
- *   2. Velo azul UNIMET semitransparente (bg-unimet-blue/80): garantiza que el texto
- *      blanco tenga contraste AA aunque la foto tenga zonas muy claras.
- *   3. Título, subtítulo, sellos de confianza y buscador.
+ * Izquierda: título con el trazo de visto bueno bajo "Unimet" y la descripción.
+ * Derecha: collage de 3 fotos de habitaciones, sin velo ni filtros: las fotos convencen.
+ * Debajo, a todo lo ancho: el buscador.
+ *
+ * Única animación de entrada del sitio: el collage aparece escalonado (clase .entrada)
+ * y el trazo se dibuja una vez. Ambos se anulan con prefers-reduced-motion.
+ * Fotos de Unsplash sin personas; para cambiarlas, cambia los id de COLLAGE.
  */
 
-const FOTO_HERO = {
-  id: '1560185893-a55cbc8c57e8',
-  alt: '', // decorativa: el contenido importante está en el texto
-};
-
-const foto = unsplash(FOTO_HERO.id, { ratio: 16 / 9 });
-const srcSetHero = [960, 1600, 2400]
-  .map(
-    (w) =>
-      `https://images.unsplash.com/photo-${FOTO_HERO.id}?w=${w}&h=${Math.round((w * 9) / 16)}&fit=crop&auto=format&q=70 ${w}w`
-  )
-  .join(', ');
-
-const SELLOS = [
-  { icono: ShieldCheck, texto: 'Verificadas por la DDBE' },
-  { icono: ClipboardCheck, texto: 'Revisadas antes de publicarse' },
-  { icono: Building2, texto: 'Contacto directo con la universidad' },
+const COLLAGE = [
+  {
+    id: '1522771739844-6a9f6d5f14af',
+    alt: 'Habitación con cama de cojines azules y lámpara de mesa encendida',
+    clase: 'col-span-2 row-span-2',
+    ancho: 640,
+    ratio: 1,
+    retraso: '0ms',
+  },
+  {
+    id: '1502672260266-1c1ef2d93688',
+    alt: 'Sala luminosa con sofá gris, plantas y escritorio',
+    clase: '',
+    ancho: 360,
+    ratio: 4 / 3,
+    retraso: '70ms',
+  },
+  {
+    id: '1595526114035-0d45ed16cfbf',
+    alt: 'Habitación blanca con ventana amplia',
+    clase: '',
+    ancho: 360,
+    ratio: 4 / 3,
+    retraso: '130ms',
+  },
 ];
+
+function Collage() {
+  return (
+    <div className="grid h-48 grid-cols-3 grid-rows-2 gap-2.5 sm:h-64 lg:h-[16rem] lg:gap-3">
+      {COLLAGE.map((f, i) => {
+        const { src, srcSet } = unsplash(f.id, { width: f.ancho, ratio: f.ratio });
+        return (
+          <div
+            key={f.id}
+            style={{ '--retraso': f.retraso }}
+            className={`entrada overflow-hidden rounded-card bg-surface-strong ${f.clase}`}
+          >
+            <img
+              src={src}
+              srcSet={srcSet}
+              sizes={
+                i === 0 ? '(min-width: 1024px) 24rem, 66vw' : '(min-width: 1024px) 12rem, 33vw'
+              }
+              alt={f.alt}
+              fetchPriority={i === 0 ? 'high' : 'auto'}
+              decoding="async"
+              className="size-full object-cover"
+            />
+          </div>
+        );
+      })}
+    </div>
+  );
+}
 
 export default function Hero() {
   return (
-    <section
-      aria-labelledby="hero-titulo"
-      className="relative isolate overflow-hidden bg-unimet-blue"
-    >
-      <img
-        src={foto.src}
-        srcSet={srcSetHero}
-        sizes="100vw"
-        alt={FOTO_HERO.alt}
-        fetchPriority="high"
-        decoding="async"
-        className="absolute inset-0 -z-20 size-full object-cover"
-      />
-      <div aria-hidden="true" className="absolute inset-0 -z-10 bg-unimet-blue/80" />
+    <section aria-labelledby="hero-titulo" className="bg-white">
+      <div className="mx-auto max-w-6xl px-4 pt-6 pb-6 lg:pt-8 lg:pb-8">
+        <div className="grid items-center gap-8 lg:grid-cols-[minmax(0,1.05fr)_minmax(0,1fr)] lg:gap-14">
+          <div>
+            <h1 id="hero-titulo" className="text-display text-unimet-blue">
+              Tu hogar cerca de la <span className="visto-bueno">Unimet</span>
+            </h1>
+            <p className="mt-5 max-w-[34rem] text-lead text-ink-muted">
+              Residencias revisadas y aprobadas por la DDBE para estudiantes que vienen de fuera de
+              Caracas.
+            </p>
+          </div>
+          <Collage />
+        </div>
 
-      <div className="mx-auto max-w-6xl px-4 pt-12 pb-10 lg:pt-14 lg:pb-12">
-        <h1 id="hero-titulo" className="text-display text-white">
-          Tu hogar cerca de la Unimet
-        </h1>
-        <p className="mt-heading max-w-prose text-lead text-white/90">
-          Residencias verificadas para estudiantes que vienen de fuera de Caracas.
-        </p>
-
-        <ul className="mt-6 flex flex-col gap-x-7 gap-y-2.5 sm:flex-row sm:flex-wrap">
-          {SELLOS.map(({ icono, texto }) => {
-            const Icono = icono;
-            return (
-              <li
-                key={texto}
-                className="flex items-center gap-2 text-[0.9375rem] font-medium text-white"
-              >
-                <Icono
-                  aria-hidden="true"
-                  strokeWidth={1.5}
-                  className="size-5 shrink-0 text-white/85"
-                />
-                {texto}
-              </li>
-            );
-          })}
-        </ul>
-
-        <div className="mt-8 max-w-5xl">
+        <div className="mt-6">
           <BuscadorResidencias />
         </div>
       </div>

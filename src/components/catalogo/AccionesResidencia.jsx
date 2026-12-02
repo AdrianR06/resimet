@@ -134,7 +134,7 @@ export default function AccionesResidencia({ unidad }) {
     <div className="grid gap-3">
       {abierta ? (
         <form onSubmit={enviarConsulta} className="grid gap-3">
-          <label htmlFor={idCampo} className="text-label font-semibold text-ink">
+          <label htmlFor={idCampo} className="text-sm font-semibold text-ink">
             Tu consulta sobre {unidad.codigo}
           </label>
           <textarea

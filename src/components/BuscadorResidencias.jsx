@@ -56,7 +56,7 @@ export default function BuscadorResidencias() {
       role="search"
       aria-label="Buscar residencias"
       onSubmit={handleSubmit}
-      className="grid gap-1 rounded-card bg-white p-2 text-left shadow-lift divide-y divide-line md:grid-cols-[1fr_1fr_1fr_auto] md:items-center md:divide-x md:divide-y-0"
+      className="grid gap-1 rounded-card bg-white p-2 text-left shadow-lift md:grid-cols-[1fr_1fr_1fr_auto] md:items-center"
     >
       <Campo id="buscar-zona" label="Zona">
         <select id="buscar-zona" name="zona" defaultValue="" className={SELECT}>
@@ -91,7 +91,7 @@ export default function BuscadorResidencias() {
         </select>
       </Campo>
 
-      <div className="pt-1 md:border-none md:pt-0 md:pl-1">
+      <div className="pt-1 md:pt-0 md:pl-1">
         <Button type="submit" size="lg" icon={Search} fullWidth>
           Encuentra tu residencia
         </Button>

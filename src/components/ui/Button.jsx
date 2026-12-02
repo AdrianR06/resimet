@@ -20,7 +20,7 @@ import { Link } from 'react-router-dom';
 const BASE =
   'inline-flex items-center justify-center gap-2 rounded-control font-semibold whitespace-nowrap ' +
   'transition-[background-color,border-color,color,transform] duration-200 ease-out-soft ' +
-  'active:translate-y-px disabled:pointer-events-none disabled:opacity-45 ' +
+  'active:scale-[0.97] disabled:pointer-events-none disabled:opacity-45 ' +
   'aria-disabled:pointer-events-none aria-disabled:opacity-45';
 
 const VARIANTS = {

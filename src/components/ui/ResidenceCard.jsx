@@ -1,12 +1,13 @@
 import { Link } from 'react-router-dom';
-import { MapPin, ShieldCheck } from 'lucide-react';
+import { MapPin } from 'lucide-react';
 import Photo from './Photo';
 
 /*
  * Tarjeta de residencia (catálogo, destacadas del inicio).
  *
  * La foto manda: ocupa todo el ancho en 4:3. Debajo, poco texto:
- * tipo → título → zona → precio grande en azul → sello "Verificada por la DDBE".
+ * tipo → título → zona → precio (al fondo: en una fila los precios quedan alineados).
+ * La verificación de la DDBE se explica una vez por página, no en cada tarjeta.
  * Toda la tarjeta es un enlace a la ficha de la residencia.
  *
  * Nunca recibe ni muestra datos personales del proveedor.
@@ -34,15 +35,13 @@ export default function ResidenceCard({ residencia, priority = false, headingLev
       />
 
       <div className="flex flex-1 flex-col pt-4">
-        <p className="w-fit rounded-full bg-surface-strong px-2.5 py-1 text-[0.8125rem] leading-none font-medium text-ink-muted">
-          {tipo}
-        </p>
+        <p className="text-sm font-medium text-ink-subtle">{tipo}</p>
 
-        <Heading className="mt-3 text-h3 text-ink">
+        <Heading className="mt-1 text-h3 text-ink">
           {/* El ::after del enlace cubre toda la tarjeta: se puede tocar en cualquier parte. */}
           <Link
             to={`/catalogo/${id}`}
-            className="after:absolute after:inset-0 after:rounded-card focus-visible:outline-none focus-visible:after:outline-2 focus-visible:after:outline-offset-4 focus-visible:after:outline-unimet-blue"
+            className="transition-colors duration-200 group-hover:text-unimet-blue after:absolute after:inset-0 after:rounded-card focus-visible:outline-none focus-visible:after:outline-2 focus-visible:after:outline-offset-4 focus-visible:after:outline-unimet-blue"
           >
             {titulo}
           </Link>
@@ -53,19 +52,13 @@ export default function ResidenceCard({ residencia, priority = false, headingLev
           {zona}
         </p>
 
-        {/* mt-auto empuja precio y sello al fondo: en una fila de tarjetas quedan alineados. */}
-        <div className="mt-auto pt-4">
-          <p className="whitespace-nowrap text-unimet-blue">
-            <span className="text-[1.625rem] font-bold tracking-tight tabular-nums">
-              {formatoPrecio(precio)}
-            </span>
-            <span className="ml-1 text-sm text-ink-muted">/ mes</span>
-          </p>
-          <p className="mt-3 flex items-center gap-1.5 border-t border-line pt-3 text-[0.8125rem] font-medium text-unimet-blue">
-            <ShieldCheck aria-hidden="true" className="size-4 shrink-0" strokeWidth={1.5} />
-            Verificada por la DDBE
-          </p>
-        </div>
+        {/* mt-auto empuja el precio al fondo: en una fila de tarjetas quedan alineados. */}
+        <p className="mt-auto pt-3 whitespace-nowrap text-unimet-blue">
+          <span className="text-[1.625rem] font-bold tracking-tight tabular-nums">
+            {formatoPrecio(precio)}
+          </span>
+          <span className="ml-1 text-sm text-ink-muted">/ mes</span>
+        </p>
       </div>
     </article>
   );

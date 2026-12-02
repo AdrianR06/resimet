@@ -34,9 +34,9 @@ export default function Destacadas() {
   return (
     <section
       aria-labelledby="destacadas-titulo"
-      className="mx-auto max-w-6xl px-4 pt-panel pb-section"
+      className="mx-auto max-w-6xl px-4 pt-4 pb-section lg:pt-2"
     >
-      <div className="mb-6 flex flex-wrap items-end justify-between gap-x-6 gap-y-2">
+      <div className="mb-5 flex flex-wrap items-end justify-between gap-x-6 gap-y-2">
         <h2 id="destacadas-titulo" className="text-h2">
           Residencias destacadas
         </h2>

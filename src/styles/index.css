@@ -136,6 +136,8 @@
   html {
     -webkit-text-size-adjust: 100%;
     text-rendering: optimizeLegibility;
+    /* Barra de desplazamiento con la paleta (cálida, no el gris del sistema). */
+    scrollbar-color: color-mix(in oklab, var(--color-ink) 28%, white) var(--color-surface);
   }
 
   body {
@@ -204,5 +206,54 @@
 @keyframes velo-entra {
   from {
     opacity: 0;
+  }
+}
+
+/*
+ * "Visto bueno": la firma de RESIMET. Un trazo naranja corto bajo la palabra que nombra
+ * la aprobación de la universidad (Unimet, verificadas, DDBE). Solo ahí; nunca decorativo.
+ * Se dibuja una vez al cargar, de izquierda a derecha.
+ */
+.visto-bueno {
+  position: relative;
+  white-space: nowrap;
+}
+.visto-bueno::after {
+  content: '';
+  position: absolute;
+  left: 0.02em;
+  right: 0.02em;
+  bottom: -0.04em;
+  height: max(0.11em, 3px);
+  border-radius: 999px;
+  background-color: var(--color-unimet-orange);
+  transform-origin: left center;
+  animation: trazo 560ms 280ms var(--ease-out-soft) both;
+}
+@keyframes trazo {
+  from {
+    transform: scaleX(0);
+  }
+}
+
+/* Entrada del collage del inicio: escalonada, corta y desde ya visible al 0 %. */
+.entrada {
+  animation: entrada 520ms var(--ease-out-soft) both;
+  animation-delay: var(--retraso, 0ms);
+}
+@keyframes entrada {
+  from {
+    opacity: 0;
+    transform: translateY(0.75rem) scale(0.98);
+  }
+}
+
+/* Cambio de foto en la galería de la ficha. */
+.foto-fundido {
+  animation: foto-fundido 220ms ease-out;
+}
+@keyframes foto-fundido {
+  from {
+    opacity: 0.35;
   }
 }

@@ -70,7 +70,9 @@ function Galeria({ fotos, titulo }) {
   return (
     <div>
       <Photo
+        key={foto.src}
         ratio="3/2"
+        imgClassName="foto-fundido"
         src={foto.src}
         srcSet={foto.srcSet}
         sizes="(min-width: 1024px) 46rem, 100vw"
@@ -236,10 +238,8 @@ export default function DetalleResidencia() {
 
         <aside className="lg:sticky lg:top-6 lg:col-start-2 lg:row-span-2 lg:row-start-1 lg:self-start">
           <div className="rounded-card bg-white p-5 shadow-soft sm:p-6">
-            <p className="w-fit rounded-full bg-surface-strong px-2.5 py-1 text-[0.8125rem] leading-none font-medium text-ink-muted">
-              {u.tipo}
-            </p>
-            <h1 className="mt-3 text-[1.5rem] leading-tight font-bold tracking-tight text-ink">
+            <p className="text-sm font-medium text-ink-subtle">{u.tipo}</p>
+            <h1 className="mt-1.5 text-[1.5rem] leading-tight font-bold tracking-tight text-ink">
               {u.titulo}
             </h1>
             <p className="mt-2 flex items-center gap-1.5 text-[0.9375rem] text-ink-muted">
@@ -275,6 +275,10 @@ export default function DetalleResidencia() {
             <div className="mt-5">
               <AccionesResidencia unidad={u} />
             </div>
+            <p className="mt-4 border-t border-line pt-4 text-sm text-ink-muted">
+              Las consultas le llegan a la DDBE, no al proveedor. Así la universidad te orienta y
+              conoce cada caso.
+            </p>
           </div>
         </aside>
 
@@ -286,16 +290,22 @@ export default function DetalleResidencia() {
             </section>
           )}
 
-          <Seccion titulo="Condiciones">
-            <dl className="grid gap-x-6 gap-y-4 sm:grid-cols-2">
+          <section
+            aria-labelledby="condiciones-titulo"
+            className="rounded-card bg-surface p-6 sm:p-7"
+          >
+            <h2 id="condiciones-titulo" className="text-h3 text-ink">
+              Condiciones del alquiler
+            </h2>
+            <dl className="mt-5 grid gap-x-8 gap-y-5 sm:grid-cols-2">
               {condiciones.map(([dt, dd]) => (
                 <div key={dt}>
-                  <dt className="text-label font-semibold text-ink-subtle">{dt}</dt>
-                  <dd className="mt-1 text-ink">{dd}</dd>
+                  <dt className="text-sm font-medium text-ink-subtle">{dt}</dt>
+                  <dd className="mt-1 text-lg font-semibold text-ink tabular-nums">{dd}</dd>
                 </div>
               ))}
             </dl>
-          </Seccion>
+          </section>
 
           <Seccion titulo="Servicios del inmueble">
             <ListaConCheck items={u.servicios} vacio="El proveedor no indicó servicios." />
@@ -320,7 +330,7 @@ export default function DetalleResidencia() {
               lugar={`${zonaCompleta}, Venezuela`}
               titulo={`Mapa de la zona ${u.zona.nombre}`}
               zoom={14}
-              nota={`Zona aproximada: ${zonaCompleta}. Por seguridad, la dirección exacta no se publica.`}
+              nota={`Zona aproximada: ${zonaCompleta}. Por seguridad, no publicamos la dirección exacta.`}
               className="max-w-xl"
             />
           </Seccion>

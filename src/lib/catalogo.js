@@ -73,16 +73,25 @@ function aTarjeta(fila) {
   };
 }
 
+/** Órdenes del catálogo: `valor` viaja en la URL (?orden=precio-asc). */
+export const ORDENES = [
+  { valor: 'recientes', etiqueta: 'Más recientes' },
+  { valor: 'precio-asc', etiqueta: 'Precio: menor a mayor' },
+  { valor: 'precio-desc', etiqueta: 'Precio: mayor a menor' },
+];
+
 /**
  * Unidades aprobadas para la cuadrícula.
- * filtros: { zonaId, tipo, sexo, precioMax, limite } (todos opcionales).
+ * filtros: { zonaId, tipo, sexo, precioMax, orden, limite } (todos opcionales).
  */
-export async function listarUnidades({ zonaId, tipo, sexo, precioMax, limite } = {}) {
-  let consulta = supabase
-    .from('unidad')
-    .select(COLUMNAS_TARJETA)
-    .eq('estado', 'aprobada')
-    .order('creado_en', { ascending: false });
+export async function listarUnidades({ zonaId, tipo, sexo, precioMax, orden, limite } = {}) {
+  let consulta = supabase.from('unidad').select(COLUMNAS_TARJETA).eq('estado', 'aprobada');
+
+  if (orden === 'precio-asc' || orden === 'precio-desc') {
+    consulta = consulta.order('precio_mensual', { ascending: orden === 'precio-asc' });
+  }
+  // Más recientes primero (y desempate estable cuando se ordena por precio).
+  consulta = consulta.order('creado_en', { ascending: false });
 
   if (zonaId) consulta = consulta.eq('inmueble.zona_id', zonaId);
   if (tipo) consulta = consulta.eq('tipo_unidad', tipo);

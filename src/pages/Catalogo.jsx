@@ -3,9 +3,8 @@ import { useSearchParams } from 'react-router-dom';
 import { ChevronDown, RotateCcw, SearchX } from 'lucide-react';
 import Button from '../components/ui/Button';
 import ResidenceCard from '../components/ui/ResidenceCard';
-import SectionTitle from '../components/ui/SectionTitle';
 import { PRECIOS_MAXIMOS, SEXO_ACEPTADO, TIPOS_UNIDAD } from '../data/opciones';
-import { listarUnidades } from '../lib/catalogo';
+import { listarUnidades, ORDENES } from '../lib/catalogo';
 import { isSupabaseConfigured } from '../lib/supabase';
 import { useZonas } from '../lib/useZonas';
 
@@ -25,7 +24,7 @@ const SELECT =
 function Filtro({ id, label, value, onChange, children }) {
   return (
     <div className="min-w-0">
-      <label htmlFor={id} className="mb-1.5 block text-label font-semibold text-ink">
+      <label htmlFor={id} className="mb-1.5 block text-sm font-semibold text-ink">
         {label}
       </label>
       <div className="relative">
@@ -81,6 +80,7 @@ export default function Catalogo() {
   const precioMax = Number.isFinite(precioCrudo) && precioCrudo > 0 ? String(precioCrudo) : '';
   const zonaId = zonas.find((z) => z.valor === zona)?.id ?? null;
   const hayFiltros = Boolean(zona || tipo || sexo || precioMax);
+  const orden = valido(ORDENES, searchParams.get('orden')) || 'recientes';
 
   // Si la URL trae un precio que no está en la lista (p. ej. 350), se agrega como opción.
   const precios = useMemo(() => {
@@ -105,6 +105,7 @@ export default function Catalogo() {
       tipo: tipo || undefined,
       sexo: sexo || undefined,
       precioMax: precioMax ? Number(precioMax) : undefined,
+      orden,
     })
       .then((items) => activo && setEstado({ cargando: false, error: null, items }))
       .catch((error) => activo && setEstado({ cargando: false, error, items: [] }));
@@ -112,26 +113,29 @@ export default function Catalogo() {
     return () => {
       activo = false;
     };
-  }, [zonaId, tipo, sexo, precioMax, esperandoZona, intento]);
+  }, [zonaId, tipo, sexo, precioMax, orden, esperandoZona, intento]);
 
   function cambiar(clave) {
     return (event) => {
       const siguiente = new URLSearchParams(searchParams);
-      if (event.target.value) siguiente.set(clave, event.target.value);
+      const valor = event.target.value;
+      // 'recientes' es el orden por defecto: no hace falta en la URL.
+      if (valor && !(clave === 'orden' && valor === 'recientes')) siguiente.set(clave, valor);
       else siguiente.delete(clave);
       setSearchParams(siguiente, { replace: true });
     };
   }
 
-  const limpiar = () => setSearchParams({}, { replace: true });
+  // Quitar filtros conserva el orden elegido.
+  const limpiar = () => setSearchParams(orden === 'recientes' ? {} : { orden }, { replace: true });
   const { cargando, error, items } = estado;
 
   let contenido;
   if (!isSupabaseConfigured) {
     contenido = (
       <Mensaje titulo="El catálogo no está disponible por ahora">
-        Estamos terminando de conectar la plataforma. Mientras tanto, puedes escribirnos y te
-        ayudamos a encontrar residencia.
+        Estamos terminando de conectar la plataforma. Escríbenos y te ayudamos a encontrar
+        residencia.
       </Mensaje>
     );
   } else if (cargando || esperandoZona) {
@@ -180,7 +184,7 @@ export default function Catalogo() {
           </Button>
         }
       >
-        La DDBE está revisando nuevas ofertas. Vuelve pronto o contáctanos para ayudarte.
+        La DDBE revisa nuevas ofertas. Vuelve pronto o escríbenos y te ayudamos a buscar.
       </Mensaje>
     );
   } else {
@@ -195,18 +199,20 @@ export default function Catalogo() {
 
   return (
     <div>
-      <SectionTitle
-        as="h1"
-        eyebrow="Catálogo"
-        title="Residencias verificadas"
-        description="Hospedaje revisado por la DDBE, cerca de la Universidad Metropolitana."
-      />
+      <header className="max-w-prose">
+        <h1 className="text-h1 text-unimet-blue">
+          Residencias <span className="visto-bueno">verificadas</span>
+        </h1>
+        <p className="mt-heading text-lead text-ink-muted">
+          La DDBE revisó y aprobó cada residencia de este catálogo.
+        </p>
+      </header>
 
       <form
         role="search"
         aria-label="Filtrar residencias"
         onSubmit={(e) => e.preventDefault()}
-        className="mt-6 grid grid-cols-2 gap-3 lg:grid-cols-4 lg:gap-4"
+        className="mt-6 grid grid-cols-2 gap-3 rounded-card bg-surface p-4 sm:p-5 lg:grid-cols-4 lg:gap-4"
       >
         <Filtro id="filtro-zona" label="Zona" value={zona} onChange={cambiar('zona')}>
           <option value="">Todas las zonas</option>
@@ -258,16 +264,42 @@ export default function Catalogo() {
             !error &&
             (items.length === 1 ? '1 residencia' : `${items.length} residencias`)}
         </p>
-        {hayFiltros && (
-          <button
-            type="button"
-            onClick={limpiar}
-            className="inline-flex min-h-11 items-center gap-1.5 text-[0.9375rem] font-semibold text-unimet-blue hover:underline"
-          >
-            <RotateCcw aria-hidden="true" strokeWidth={1.75} className="size-4" />
-            Quitar filtros
-          </button>
-        )}
+        <div className="flex flex-wrap items-center gap-x-5 gap-y-1">
+          {hayFiltros && (
+            <button
+              type="button"
+              onClick={limpiar}
+              className="inline-flex min-h-11 items-center gap-1.5 text-[0.9375rem] font-semibold text-unimet-blue hover:underline"
+            >
+              <RotateCcw aria-hidden="true" strokeWidth={1.75} className="size-4" />
+              Quitar filtros
+            </button>
+          )}
+          <div className="flex items-center gap-2">
+            <label htmlFor="orden" className="text-[0.9375rem] text-ink-muted">
+              Ordenar por
+            </label>
+            <div className="relative">
+              <select
+                id="orden"
+                value={orden}
+                onChange={cambiar('orden')}
+                className="min-h-11 cursor-pointer appearance-none rounded-control bg-transparent py-2 pr-7 pl-2 text-[0.9375rem] font-semibold text-ink hover:bg-surface"
+              >
+                {ORDENES.map((o) => (
+                  <option key={o.valor} value={o.valor}>
+                    {o.etiqueta}
+                  </option>
+                ))}
+              </select>
+              <ChevronDown
+                aria-hidden="true"
+                strokeWidth={1.75}
+                className="pointer-events-none absolute top-1/2 right-1.5 size-4 -translate-y-1/2 text-ink-subtle"
+              />
+            </div>
+          </div>
+        </div>
       </div>
 
       {contenido}

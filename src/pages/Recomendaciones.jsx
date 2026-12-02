@@ -117,7 +117,7 @@ export default function Recomendaciones() {
             ¿Listo para buscar?
           </h2>
           <p className="mt-heading text-ink-muted">
-            Todas las residencias del catálogo fueron revisadas y aprobadas por la DDBE.
+            La DDBE revisó y aprobó cada residencia del catálogo.
           </p>
         </div>
         <Button to="/catalogo" size="lg" icon={Search} className="shrink-0">

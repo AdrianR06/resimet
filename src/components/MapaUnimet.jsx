@@ -1,4 +1,4 @@
-import { ExternalLink } from 'lucide-react';
+import { ExternalLink, MapPin } from 'lucide-react';
 
 /*
  * Mapa de Google Maps (modo "embed" público: no necesita clave de API).
@@ -26,13 +26,21 @@ export default function MapaUnimet({
 }) {
   return (
     <figure className={className}>
-      <div className="aspect-4/3 overflow-hidden rounded-card bg-surface-strong shadow-soft">
+      <div className="relative aspect-4/3 overflow-hidden rounded-card bg-surface-strong shadow-soft">
+        {/* Estado de carga: queda detrás del mapa y desaparece cuando el mapa pinta. */}
+        <div
+          aria-hidden="true"
+          className="absolute inset-0 flex flex-col items-center justify-center gap-2 px-6 text-center text-ink-muted"
+        >
+          <MapPin strokeWidth={1.5} className="size-7 text-unimet-blue/60" />
+          <span className="text-sm font-medium">{lugar.split(',')[0]}</span>
+        </div>
         <iframe
           src={urlEmbed(lugar, zoom)}
           title={titulo}
           loading="lazy"
           referrerPolicy="no-referrer-when-downgrade"
-          className="size-full border-0"
+          className="relative size-full border-0"
         />
       </div>
       <figcaption className="mt-3">

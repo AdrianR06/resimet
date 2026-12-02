@@ -24,7 +24,7 @@
 
 // ----- Tipos del payload de webhook de Supabase ------------------------------
 
-type WebhookType = "INSERT" | "UPDATE" | "DELETE";
+type WebhookType = 'INSERT' | 'UPDATE' | 'DELETE';
 
 interface WebhookPayload {
   type: WebhookType;
@@ -36,7 +36,7 @@ interface WebhookPayload {
 
 interface EventoNotificable {
   notificar: boolean;
-  evento?: "consulta_respondida" | "reporte_estado_cambiado";
+  evento?: 'consulta_respondida' | 'reporte_estado_cambiado';
   estudianteId?: string;
   // Solo datos no sensibles para construir el mensaje:
   detalle?: {
@@ -51,18 +51,18 @@ interface EventoNotificable {
 // ----- Helpers ---------------------------------------------------------------
 
 function asString(v: unknown): string | undefined {
-  return typeof v === "string" ? v : v == null ? undefined : String(v);
+  return typeof v === 'string' ? v : v == null ? undefined : String(v);
 }
 
 function asId(v: unknown): number | string | undefined {
-  if (typeof v === "number") return v;
-  if (typeof v === "string") return v;
+  if (typeof v === 'number') return v;
+  if (typeof v === 'string') return v;
   return undefined;
 }
 
 /** Decide si el webhook corresponde a uno de los dos eventos notificables. */
 function evaluarEvento(p: WebhookPayload): EventoNotificable {
-  if (p.type !== "UPDATE" || !p.record) return { notificar: false };
+  if (p.type !== 'UPDATE' || !p.record) return { notificar: false };
 
   const rec = p.record;
   const old = p.old_record ?? {};
@@ -73,14 +73,10 @@ function evaluarEvento(p: WebhookPayload): EventoNotificable {
   const estadoNuevo = asString(rec.estado);
 
   // (a) Admin responde una consulta: estado pasa a 'respondido'
-  if (
-    p.table === "consulta" &&
-    estadoNuevo === "respondido" &&
-    estadoAnterior !== estadoNuevo
-  ) {
+  if (p.table === 'consulta' && estadoNuevo === 'respondido' && estadoAnterior !== estadoNuevo) {
     return {
       notificar: true,
-      evento: "consulta_respondida",
+      evento: 'consulta_respondida',
       estudianteId,
       detalle: {
         consultaId: asId(rec.id),
@@ -92,14 +88,10 @@ function evaluarEvento(p: WebhookPayload): EventoNotificable {
   }
 
   // (b) Admin cambia el estado de un reporte
-  if (
-    p.table === "reporte" &&
-    estadoNuevo !== undefined &&
-    estadoAnterior !== estadoNuevo
-  ) {
+  if (p.table === 'reporte' && estadoNuevo !== undefined && estadoAnterior !== estadoNuevo) {
     return {
       notificar: true,
-      evento: "reporte_estado_cambiado",
+      evento: 'reporte_estado_cambiado',
       estudianteId,
       detalle: {
         reporteId: asId(rec.id),
@@ -114,20 +106,20 @@ function evaluarEvento(p: WebhookPayload): EventoNotificable {
 }
 
 const ETIQUETA_ESTADO_REPORTE: Record<string, string> = {
-  nuevo: "Nuevo",
-  en_revision: "En revisión",
-  cerrado: "Cerrado",
+  nuevo: 'Nuevo',
+  en_revision: 'En revisión',
+  cerrado: 'Cerrado',
 };
 
 /** Construye asunto + cuerpos (texto y HTML) SIN datos sensibles. */
 function construirMensaje(e: EventoNotificable): { subject: string; text: string; html: string } {
-  if (e.evento === "consulta_respondida") {
-    const subject = "RESIMET · Tu consulta fue respondida";
+  if (e.evento === 'consulta_respondida') {
+    const subject = 'RESIMET · Tu consulta fue respondida';
     const text =
-      "Hola,\n\n" +
-      "El equipo de la DDBE (Universidad Metropolitana) ha respondido tu consulta.\n" +
-      "Entra a tu cuenta en RESIMET para ver la respuesta en \"Mis consultas\".\n\n" +
-      "Este es un mensaje automático; no respondas a este correo.\n";
+      'Hola,\n\n' +
+      'El equipo de la DDBE (Universidad Metropolitana) ha respondido tu consulta.\n' +
+      'Entra a tu cuenta en RESIMET para ver la respuesta en "Mis consultas".\n\n' +
+      'Este es un mensaje automático; no respondas a este correo.\n';
     const html =
       `<p>Hola,</p>` +
       `<p>El equipo de la <strong>DDBE</strong> (Universidad Metropolitana) ha respondido tu consulta.</p>` +
@@ -137,14 +129,14 @@ function construirMensaje(e: EventoNotificable): { subject: string; text: string
   }
 
   // reporte_estado_cambiado
-  const nuevo = e.detalle?.estadoNuevo ?? "actualizado";
+  const nuevo = e.detalle?.estadoNuevo ?? 'actualizado';
   const etiqueta = ETIQUETA_ESTADO_REPORTE[nuevo] ?? nuevo;
   const subject = `RESIMET · Tu reporte cambió de estado: ${etiqueta}`;
   const text =
-    "Hola,\n\n" +
+    'Hola,\n\n' +
     `El estado de tu reporte ahora es: ${etiqueta}.\n` +
-    "Entra a tu cuenta en RESIMET para ver el detalle.\n\n" +
-    "Este es un mensaje automático; no respondas a este correo.\n";
+    'Entra a tu cuenta en RESIMET para ver el detalle.\n\n' +
+    'Este es un mensaje automático; no respondas a este correo.\n';
   const html =
     `<p>Hola,</p>` +
     `<p>El estado de tu reporte ahora es: <strong>${etiqueta}</strong>.</p>` +
@@ -155,8 +147,8 @@ function construirMensaje(e: EventoNotificable): { subject: string; text: string
 
 /** Resuelve el correo del estudiante vía Supabase Auth Admin (no lo duplica ni lo loguea). */
 async function obtenerCorreoEstudiante(userId: string): Promise<string | null> {
-  const supabaseUrl = Deno.env.get("SUPABASE_URL");
-  const serviceKey = Deno.env.get("SUPABASE_SERVICE_ROLE_KEY");
+  const supabaseUrl = Deno.env.get('SUPABASE_URL');
+  const serviceKey = Deno.env.get('SUPABASE_SERVICE_ROLE_KEY');
   if (!supabaseUrl || !serviceKey) return null;
 
   const resp = await fetch(`${supabaseUrl}/auth/v1/admin/users/${userId}`, {
@@ -169,15 +161,20 @@ async function obtenerCorreoEstudiante(userId: string): Promise<string | null> {
 }
 
 /** Envía el correo con Resend. Lanza error si falta configuración o Resend responde error. */
-async function enviarConResend(to: string, subject: string, text: string, html: string): Promise<void> {
-  const apiKey = Deno.env.get("RESEND_API_KEY");
-  const from = Deno.env.get("RESEND_FROM_EMAIL");
-  if (!apiKey) throw new Error("Falta secret RESEND_API_KEY");
-  if (!from) throw new Error("Falta secret RESEND_FROM_EMAIL");
+async function enviarConResend(
+  to: string,
+  subject: string,
+  text: string,
+  html: string
+): Promise<void> {
+  const apiKey = Deno.env.get('RESEND_API_KEY');
+  const from = Deno.env.get('RESEND_FROM_EMAIL');
+  if (!apiKey) throw new Error('Falta secret RESEND_API_KEY');
+  if (!from) throw new Error('Falta secret RESEND_FROM_EMAIL');
 
-  const resp = await fetch("https://api.resend.com/emails", {
-    method: "POST",
-    headers: { Authorization: `Bearer ${apiKey}`, "Content-Type": "application/json" },
+  const resp = await fetch('https://api.resend.com/emails', {
+    method: 'POST',
+    headers: { Authorization: `Bearer ${apiKey}`, 'Content-Type': 'application/json' },
     body: JSON.stringify({ from, to, subject, text, html }),
   });
 
@@ -191,35 +188,35 @@ async function enviarConResend(to: string, subject: string, text: string, html: 
 
 Deno.serve(async (req: Request): Promise<Response> => {
   const json = (body: unknown, status = 200) =>
-    new Response(JSON.stringify(body), { status, headers: { "Content-Type": "application/json" } });
+    new Response(JSON.stringify(body), { status, headers: { 'Content-Type': 'application/json' } });
 
-  if (req.method !== "POST") return json({ ok: false, error: "Method not allowed" }, 405);
+  if (req.method !== 'POST') return json({ ok: false, error: 'Method not allowed' }, 405);
 
   // (opcional) validar secreto del webhook
-  const webhookSecret = Deno.env.get("NOTIFICAR_WEBHOOK_SECRET");
+  const webhookSecret = Deno.env.get('NOTIFICAR_WEBHOOK_SECRET');
   if (webhookSecret) {
-    const auth = req.headers.get("authorization") ?? "";
-    const headerSecret = req.headers.get("x-webhook-secret") ?? "";
+    const auth = req.headers.get('authorization') ?? '';
+    const headerSecret = req.headers.get('x-webhook-secret') ?? '';
     const okAuth = auth === `Bearer ${webhookSecret}` || headerSecret === webhookSecret;
-    if (!okAuth) return json({ ok: false, error: "Unauthorized" }, 401);
+    if (!okAuth) return json({ ok: false, error: 'Unauthorized' }, 401);
   }
 
   let payload: WebhookPayload;
   try {
     payload = (await req.json()) as WebhookPayload;
   } catch {
-    return json({ ok: false, error: "JSON inválido" }, 400);
+    return json({ ok: false, error: 'JSON inválido' }, 400);
   }
 
   const evento = evaluarEvento(payload);
   if (!evento.notificar || !evento.estudianteId) {
     // Evento no notificable: éxito sin enviar (idempotente, no error).
-    return json({ ok: true, notificado: false, motivo: "evento no notificable" });
+    return json({ ok: true, notificado: false, motivo: 'evento no notificable' });
   }
 
   try {
     const to = await obtenerCorreoEstudiante(evento.estudianteId);
-    if (!to) return json({ ok: false, error: "No se pudo resolver el correo del estudiante" }, 422);
+    if (!to) return json({ ok: false, error: 'No se pudo resolver el correo del estudiante' }, 422);
 
     const { subject, text, html } = construirMensaje(evento);
     await enviarConResend(to, subject, text, html);
@@ -227,9 +224,9 @@ Deno.serve(async (req: Request): Promise<Response> => {
     // Respuesta sin exponer el correo destino.
     return json({ ok: true, notificado: true, evento: evento.evento });
   } catch (err) {
-    const msg = err instanceof Error ? err.message : "error desconocido";
+    const msg = err instanceof Error ? err.message : 'error desconocido';
     // Log sin PII; el mensaje de Resend no incluye datos personales.
-    console.error("notificar-estudiante:", msg);
+    console.error('notificar-estudiante:', msg);
     return json({ ok: false, error: msg }, 502);
   }
 });

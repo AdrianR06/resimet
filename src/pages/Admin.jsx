@@ -5,6 +5,7 @@ import {
   Inbox,
   LogIn,
   RefreshCw,
+  Search,
   ShieldAlert,
   UserRound,
 } from 'lucide-react';
@@ -16,6 +17,7 @@ import SectionTitle from '../components/ui/SectionTitle';
 import TabPostulaciones from '../components/admin/TabPostulaciones';
 import TabUnidades from '../components/admin/TabUnidades';
 import TabBandejas from '../components/admin/TabBandejas';
+import TabSolicitudes from '../components/admin/TabSolicitudes';
 
 const SELECT_UNIDADES_ADMIN = `
   id, codigo, titulo, descripcion, tipo_unidad, capacidad, bano_privado,
@@ -46,6 +48,7 @@ export default function Admin() {
   const [mensajes, setMensajes] = useState([]);
   const [consultas, setConsultas] = useState([]);
   const [reportes, setReportes] = useState([]);
+  const [solicitudes, setSolicitudes] = useState([]);
   const [cargandoDatos, setCargandoDatos] = useState(false);
   const [errorCarga, setErrorCarga] = useState('');
 
@@ -54,27 +57,40 @@ export default function Admin() {
     setCargandoDatos(true);
     setErrorCarga('');
 
-    const [unidadesRes, mensajesRes, consultasRes, reportesRes] = await Promise.all([
-      supabase
-        .from('unidad')
-        .select(SELECT_UNIDADES_ADMIN)
-        .order('creado_en', { ascending: false }),
-      supabase.from('mensaje_contacto').select('*').order('creado_en', { ascending: false }),
-      supabase
-        .from('consulta')
-        .select(
-          'id, asunto, mensaje, estado, creado_en, estudiante ( nombres, apellidos, carnet ), unidad ( codigo, titulo )'
-        )
-        .order('creado_en', { ascending: false }),
-      supabase
-        .from('reporte')
-        .select(
-          'id, tipo, descripcion, estado, creado_en, estudiante ( nombres, apellidos, carnet ), unidad ( codigo, titulo )'
-        )
-        .order('creado_en', { ascending: false }),
-    ]);
+    const [unidadesRes, mensajesRes, consultasRes, reportesRes, solicitudesRes] = await Promise.all(
+      [
+        supabase
+          .from('unidad')
+          .select(SELECT_UNIDADES_ADMIN)
+          .order('creado_en', { ascending: false }),
+        supabase.from('mensaje_contacto').select('*').order('creado_en', { ascending: false }),
+        supabase
+          .from('consulta')
+          .select(
+            'id, asunto, mensaje, estado, creado_en, estudiante ( nombres, apellidos, carnet ), unidad ( codigo, titulo )'
+          )
+          .order('creado_en', { ascending: false }),
+        supabase
+          .from('reporte')
+          .select(
+            'id, tipo, descripcion, estado, creado_en, estudiante ( nombres, apellidos, carnet ), unidad ( codigo, titulo )'
+          )
+          .order('creado_en', { ascending: false }),
+        supabase
+          .from('solicitud_busqueda')
+          .select(
+            'id, zona_id, presupuesto_max, comentarios, estado, creado_en, zona ( id, nombre, municipio ), solicitud_tipo_alojamiento ( tipo_unidad ), estudiante ( nombres, apellidos, carnet, rol, verificado )'
+          )
+          .order('creado_en', { ascending: false }),
+      ]
+    );
 
-    const err = unidadesRes.error || mensajesRes.error || consultasRes.error || reportesRes.error;
+    const err =
+      unidadesRes.error ||
+      mensajesRes.error ||
+      consultasRes.error ||
+      reportesRes.error ||
+      solicitudesRes.error;
     if (err) {
       setErrorCarga(`Error al cargar el panel de administración: ${err.message}`);
     } else {
@@ -82,6 +98,7 @@ export default function Admin() {
       setMensajes(mensajesRes.data || []);
       setConsultas(consultasRes.data || []);
       setReportes(reportesRes.data || []);
+      setSolicitudes(solicitudesRes.data || []);
     }
 
     setCargandoDatos(false);
@@ -149,6 +166,7 @@ export default function Admin() {
     mensajes.filter((m) => m.estado === 'nuevo').length +
     consultas.filter((c) => c.estado === 'nuevo').length;
   const totalReportesAbiertos = reportes.filter((r) => r.estado !== 'cerrado').length;
+  const totalSolicitudesActivas = solicitudes.filter((s) => s.estado === 'activa').length;
 
   const pestanas = [
     {
@@ -168,6 +186,12 @@ export default function Admin() {
       label: 'Bandejas y reportes',
       count: totalBandejaNueva + totalReportesAbiertos,
       icon: Inbox,
+    },
+    {
+      id: 'solicitudes',
+      label: 'Solicitudes de búsqueda',
+      count: totalSolicitudesActivas,
+      icon: Search,
     },
   ];
 
@@ -279,6 +303,7 @@ export default function Admin() {
               onRefrescar={cargarPanel}
             />
           )}
+          {tab === 'solicitudes' && <TabSolicitudes solicitudes={solicitudes} />}
         </div>
       )}
     </div>

@@ -1,4 +1,4 @@
-import { useEffect, useState } from 'react';
+import { useEffect, useRef, useState } from 'react';
 import { useSearchParams } from 'react-router-dom';
 import {
   ArrowLeft,
@@ -27,6 +27,7 @@ import PasoInmueble from '../components/formularios/PasoInmueble';
 import PasoUnidades from '../components/formularios/PasoUnidades';
 import PasoResumen from '../components/formularios/PasoResumen';
 import FormularioBaja from '../components/formularios/FormularioBaja';
+import { desplazarA } from '../lib/desplazar';
 
 const PASOS = [
   { id: 1, label: 'Proveedor' },
@@ -61,6 +62,21 @@ export default function Formularios() {
   const [progresoEnvio, setProgresoEnvio] = useState('');
   const [errorEnvio, setErrorEnvio] = useState('');
   const [resultado, setResultado] = useState(null);
+
+  // Al cambiar de paso o al enviar, la vista sube al inicio del paso o al mensaje con el código.
+  const anclaPasos = useRef(null);
+  const anclaExito = useRef(null);
+  const primerPaso = useRef(true);
+  useEffect(() => {
+    if (primerPaso.current) {
+      primerPaso.current = false;
+      return;
+    }
+    desplazarA(anclaPasos.current);
+  }, [paso]);
+  useEffect(() => {
+    if (resultado) desplazarA(anclaExito.current);
+  }, [resultado]);
 
   useEffect(() => {
     if (!isSupabaseConfigured || !supabase) return undefined;
@@ -296,13 +312,14 @@ export default function Formularios() {
     const codigos = Array.isArray(resultado.codigos) ? resultado.codigos : [];
     return (
       <Card
+        ref={anclaExito}
         as="section"
         role="status"
-        className="entrada mx-auto max-w-2xl border border-emerald-200 p-6 sm:p-8"
+        className="entrada mx-auto max-w-2xl scroll-mt-24 border border-emerald-200 p-6 sm:p-8"
       >
         <div className="flex items-center gap-2 text-emerald-700">
           <CircleCheck aria-hidden="true" strokeWidth={1.75} className="size-6 shrink-0" />
-          <span className="text-label uppercase">Postulación recibida</span>
+          <span className="text-sm font-semibold">Postulación recibida</span>
         </div>
         <h1 className="mt-3 text-h2 text-unimet-blue">
           Gracias por postular tu residencia en RESIMET
@@ -314,7 +331,7 @@ export default function Formularios() {
 
         {codigos.length > 0 && (
           <div className="mt-5 rounded-control border border-unimet-orange-100 bg-unimet-orange-50/70 p-4">
-            <p className="text-label uppercase text-unimet-orange-ink">
+            <p className="text-sm font-semibold text-unimet-orange-ink">
               Guarda {codigos.length === 1 ? 'tu código de unidad' : 'tus códigos de unidad'}
             </p>
             <div className="mt-2.5 flex flex-wrap gap-2">
@@ -359,9 +376,8 @@ export default function Formularios() {
       <header className="entrada space-y-5">
         <SectionTitle
           as="h1"
-          eyebrow="Proveedores · Sin necesidad de crear cuenta"
           title="Formularios para proveedores"
-          description="Postula nuevos alojamientos para revisión de la DDBE o reporta la baja de una unidad ya publicada."
+          description="Postula nuevos alojamientos para revisión de la DDBE o reporta la baja de una unidad ya publicada. No necesitas crear una cuenta."
         />
 
         <nav
@@ -424,7 +440,7 @@ export default function Formularios() {
           )}
 
           {/* Barra de progreso del asistente */}
-          <nav aria-label="Pasos de la postulación">
+          <nav ref={anclaPasos} aria-label="Pasos de la postulación" className="scroll-mt-24">
             <ol className="grid grid-cols-2 gap-2.5 sm:grid-cols-4">
               {PASOS.map((item) => {
                 const activo = item.id === paso;

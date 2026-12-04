@@ -37,7 +37,7 @@ export default function PasoInmueble({ inmueble, catalogos, errores, onChange })
             id="zona-id"
             value={inmueble.zona_id}
             onChange={(e) => onChange({ ...inmueble, zona_id: e.target.value })}
-            className={CAMPO}
+            className={`${CAMPO} campo-select`}
           >
             <option value="">Selecciona una zona…</option>
             {catalogos.zonas.map((z) => (
@@ -57,7 +57,7 @@ export default function PasoInmueble({ inmueble, catalogos, errores, onChange })
             id="tipo-inmueble"
             value={inmueble.tipo_inmueble}
             onChange={(e) => onChange({ ...inmueble, tipo_inmueble: e.target.value })}
-            className={CAMPO}
+            className={`${CAMPO} campo-select`}
           >
             {TIPOS_INMUEBLE.map((t) => (
               <option key={t.value} value={t.value}>
@@ -112,7 +112,7 @@ export default function PasoInmueble({ inmueble, catalogos, errores, onChange })
             id="rol-resp"
             value={inmueble.rol_responsable}
             onChange={(e) => onChange({ ...inmueble, rol_responsable: e.target.value })}
-            className={CAMPO}
+            className={`${CAMPO} campo-select`}
           >
             {ROLES_RESPONSABLE.map((r) => (
               <option key={r.value} value={r.value}>

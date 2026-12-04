@@ -104,8 +104,7 @@ export default function Admin() {
   if (!user) {
     return (
       <Card as="section" className="entrada mx-auto max-w-xl border border-line p-6 sm:p-8">
-        <p className="text-label uppercase text-unimet-orange-ink">Área protegida · DDBE</p>
-        <h1 className="mt-2 text-h2 text-unimet-blue">Panel de administración</h1>
+        <h1 className="text-h2 text-unimet-blue">Panel de administración</h1>
         <p className="mt-2 text-sm text-ink-muted">
           Inicia sesión con tu cuenta institucional autorizada para revisar postulaciones y
           gestionar el catálogo de RESIMET.
@@ -124,7 +123,7 @@ export default function Admin() {
       <Card as="section" className="entrada mx-auto max-w-xl border border-red-200 p-6 sm:p-8">
         <div className="flex items-center gap-2 text-red-700">
           <ShieldAlert aria-hidden="true" strokeWidth={1.75} className="size-5 shrink-0" />
-          <span className="text-label uppercase">Acceso restringido</span>
+          <span className="text-sm font-semibold">Acceso restringido</span>
         </div>
         <h1 className="mt-3 text-h2 text-unimet-blue">Solo personal autorizado de la DDBE</h1>
         <p className="mt-2 text-sm text-ink-muted">
@@ -176,9 +175,8 @@ export default function Admin() {
       <header className="entrada flex flex-wrap items-start justify-between gap-4">
         <SectionTitle
           as="h1"
-          eyebrow={`Panel DDBE · ${user.email}`}
           title="Administración RESIMET"
-          description="Revisión de postulaciones, gestión de unidades publicadas y atención de consultas, mensajes y reportes."
+          description={`Revisión de postulaciones, gestión de unidades publicadas y atención de consultas, mensajes y reportes. Sesión iniciada como ${user.email}.`}
         />
 
         <Button

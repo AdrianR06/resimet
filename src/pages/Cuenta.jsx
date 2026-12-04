@@ -3,6 +3,7 @@ import {
   BadgeCheck,
   Flag,
   Heart,
+  LogIn,
   LogOut,
   MessageCircle,
   Search,
@@ -121,16 +122,13 @@ export default function Cuenta() {
   if (!user) {
     return (
       <Card className="entrada mx-auto max-w-xl border border-line p-8">
-        <p className="text-label font-semibold text-unimet-orange-ink uppercase">
-          Área personal del estudiante
-        </p>
-        <h1 className="mt-2 text-h1 text-unimet-blue">Mi cuenta</h1>
+        <h1 className="text-h1 text-unimet-blue">Mi cuenta</h1>
         <p className="mt-3 text-ink-muted">
           Inicia sesión con Google o mediante enlace por correo para guardar residencias favoritas,
           enviar consultas, registrar solicitudes de búsqueda y reportar irregularidades.
         </p>
         <div className="mt-6">
-          <Button to="/acceso" variant="primary" size="lg">
+          <Button to="/acceso" variant="secondary" icon={LogIn}>
             Iniciar sesión
           </Button>
         </div>

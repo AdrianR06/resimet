@@ -138,7 +138,7 @@ export default function PasoUnidades({ unidades, catalogos, erroresPorUnidad, on
                   id={`tipo-unidad-${index}`}
                   value={unidad.tipo_unidad}
                   onChange={(e) => actualizarUnidad(index, { tipo_unidad: e.target.value })}
-                  className={CAMPO}
+                  className={`${CAMPO} campo-select`}
                 >
                   {TIPOS_UNIDAD.map((t) => (
                     <option key={t.value} value={t.value}>
@@ -156,7 +156,7 @@ export default function PasoUnidades({ unidades, catalogos, erroresPorUnidad, on
                   id={`sexo-${index}`}
                   value={unidad.sexo_aceptado}
                   onChange={(e) => actualizarUnidad(index, { sexo_aceptado: e.target.value })}
-                  className={CAMPO}
+                  className={`${CAMPO} campo-select`}
                 >
                   {SEXOS_ACEPTADOS.map((s) => (
                     <option key={s.value} value={s.value}>

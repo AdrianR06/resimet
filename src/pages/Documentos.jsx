@@ -1,4 +1,4 @@
-import { useState } from 'react';
+import { useEffect, useState } from 'react';
 import { Link } from 'react-router-dom';
 import {
   ArrowRight,
@@ -23,7 +23,6 @@ const DOCUMENTOS = [
   {
     id: 'contrato',
     titulo: 'Modelo de contrato de arrendamiento referencial',
-    etiqueta: 'Crea tu contrato',
     descripcion:
       'Descarga nuestro modelo de contrato referencial y adáptalo fácilmente a tu acuerdo con el proveedor. Ahorra tiempo y asegúrate de cubrir los puntos importantes antes de firmar.',
     archivo: 'modelo-contrato-arrendamiento.pdf',
@@ -34,7 +33,6 @@ const DOCUMENTOS = [
   {
     id: 'normas',
     titulo: 'Modelo de normas de convivencia referencial',
-    etiqueta: 'Establece las reglas',
     descripcion:
       'Parte de nuestro modelo de normas de convivencia para definir reglas claras sobre áreas comunes, horarios de silencio, visitas y seguridad dentro de la residencia.',
     archivo: 'modelo-normas-convivencia.pdf',
@@ -44,10 +42,28 @@ const DOCUMENTOS = [
   },
 ];
 
+// En celulares los navegadores no muestran PDFs incrustados (salen cajas negras):
+// por debajo de 768 px solo se ofrece la descarga.
+const CONSULTA_ESCRITORIO = '(min-width: 768px)';
+
+function useEsEscritorio() {
+  const [esEscritorio, setEsEscritorio] = useState(
+    () => typeof window !== 'undefined' && window.matchMedia(CONSULTA_ESCRITORIO).matches
+  );
+  useEffect(() => {
+    const consulta = window.matchMedia(CONSULTA_ESCRITORIO);
+    const alCambiar = (e) => setEsEscritorio(e.matches);
+    consulta.addEventListener('change', alCambiar);
+    return () => consulta.removeEventListener('change', alCambiar);
+  }, []);
+  return esEscritorio;
+}
+
 function TarjetaDocumento({ documento }) {
-  const { titulo, etiqueta, descripcion, archivo, nombreDescarga, meta } = documento;
+  const { titulo, descripcion, archivo, nombreDescarga, meta } = documento;
   const Icono = documento.icono;
   const [mostrarPreview, setMostrarPreview] = useState(true);
+  const esEscritorio = useEsEscritorio();
   const urlArchivo = `/documentos/${archivo}`;
 
   return (
@@ -55,8 +71,7 @@ function TarjetaDocumento({ documento }) {
       <div className="flex flex-col gap-5 p-6 sm:p-7">
         <div className="flex flex-col gap-4 md:flex-row md:items-start md:justify-between">
           <div className="min-w-0 flex-1">
-            <p className="text-label uppercase text-unimet-orange-ink">{etiqueta}</p>
-            <h2 className="mt-1.5 flex items-start gap-2.5 text-h3 text-unimet-blue">
+            <h2 className="flex items-start gap-2.5 text-h3 text-unimet-blue">
               <Icono
                 aria-hidden="true"
                 strokeWidth={1.65}
@@ -87,7 +102,7 @@ function TarjetaDocumento({ documento }) {
               href={urlArchivo}
               target="_blank"
               rel="noreferrer"
-              className="inline-flex min-h-10 items-center gap-1.5 rounded-control border border-line bg-white px-3.5 py-2 text-xs font-semibold text-unimet-blue transition-colors hover:border-unimet-blue hover:bg-unimet-blue-50"
+              className="hidden md:inline-flex min-h-10 items-center gap-1.5 rounded-control border border-line bg-white px-3.5 py-2 text-xs font-semibold text-unimet-blue transition-colors hover:border-unimet-blue hover:bg-unimet-blue-50"
             >
               <ExternalLink aria-hidden="true" className="size-3.5" />
               Abrir en pestaña
@@ -97,7 +112,7 @@ function TarjetaDocumento({ documento }) {
               type="button"
               onClick={() => setMostrarPreview((prev) => !prev)}
               aria-expanded={mostrarPreview}
-              className="inline-flex min-h-10 items-center gap-1.5 rounded-control border border-line bg-surface px-3.5 py-2 text-xs font-semibold text-ink transition-colors hover:border-unimet-blue hover:text-unimet-blue"
+              className="hidden md:inline-flex min-h-10 items-center gap-1.5 rounded-control border border-line bg-surface px-3.5 py-2 text-xs font-semibold text-ink transition-colors hover:border-unimet-blue hover:text-unimet-blue"
             >
               {mostrarPreview ? (
                 <>
@@ -114,7 +129,7 @@ function TarjetaDocumento({ documento }) {
           </div>
         </div>
 
-        {mostrarPreview && (
+        {esEscritorio && mostrarPreview && (
           <div className="overflow-hidden rounded-control border border-line bg-surface">
             <div className="flex items-center justify-between border-b border-line bg-surface-strong/70 px-3.5 py-2 text-xs text-ink-muted">
               <span className="font-medium text-ink">Vista previa del documento</span>
@@ -141,9 +156,8 @@ export default function Documentos() {
       <header className="entrada max-w-prose">
         <SectionTitle
           as="h1"
-          eyebrow="Plantillas oficiales · DDBE"
           title="Descarga y personaliza tus documentos"
-          description="Utiliza nuestras plantillas referenciales como base para formalizar tus acuerdos de alojamiento. Puedes revisarlas aquí mismo o descargarlas en PDF."
+          description="Utiliza nuestras plantillas referenciales como base para formalizar tus acuerdos de alojamiento. Descárgalas en PDF; en computadora también puedes revisarlas aquí mismo."
         />
       </header>
 

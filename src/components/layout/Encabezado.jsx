@@ -33,7 +33,7 @@ function BotonCuenta({ className = '' }) {
     <Link
       to={conSesion ? '/cuenta' : '/acceso'}
       aria-disabled={loading || undefined}
-      className={`inline-flex min-h-11 items-center justify-center gap-2 rounded-control bg-unimet-blue px-4 text-[0.9375rem] font-semibold text-white transition-colors duration-200 hover:bg-unimet-blue-dark ${className}`}
+      className={`inline-flex min-h-11 items-center justify-center gap-2 rounded-control bg-unimet-blue px-4 text-[0.9375rem] whitespace-nowrap font-semibold text-white transition-colors duration-200 hover:bg-unimet-blue-dark ${className}`}
     >
       <Icono aria-hidden="true" strokeWidth={1.75} className="size-4.5" />
       {conSesion ? 'Mi cuenta' : 'Iniciar sesión'}
@@ -42,7 +42,7 @@ function BotonCuenta({ className = '' }) {
 }
 
 const claseEnlaceEscritorio = ({ isActive }) =>
-  `relative inline-flex min-h-11 items-center px-1 text-[0.9375rem] font-medium transition-colors duration-200 ${
+  `relative inline-flex min-h-11 items-center px-1 text-[0.9375rem] font-medium whitespace-nowrap transition-colors duration-200 ${
     isActive
       ? 'text-unimet-blue after:absolute after:inset-x-1 after:bottom-1.5 after:h-0.5 after:rounded-full after:bg-unimet-orange'
       : 'text-ink-muted hover:text-unimet-blue'
@@ -78,13 +78,17 @@ export default function Encabezado() {
 
   return (
     <header className="relative z-40 border-b border-line bg-white">
-      <div className="relative mx-auto flex max-w-6xl items-center justify-between gap-6 bg-white px-4 py-3">
+      <div className="relative mx-auto flex max-w-6xl items-center justify-between gap-4 bg-white px-4 py-3 xl:gap-6">
         <Link to="/" aria-label="RESIMET, ir al inicio" className="rounded-control py-1">
           <Logo tone="light" />
         </Link>
 
-        <nav aria-label="Navegación principal" className="hidden items-center gap-5 lg:flex">
-          <ul className="flex items-center gap-4">
+        {/* Entre 1024 y 1279 px el espacio es justo: separaciones más cortas para que nada se parta. */}
+        <nav
+          aria-label="Navegación principal"
+          className="hidden items-center gap-3 lg:flex xl:gap-5"
+        >
+          <ul className="flex items-center gap-2.5 xl:gap-4">
             {ENLACES.map((e) => (
               <li key={e.to}>
                 <NavLink to={e.to} end={e.end} className={claseEnlaceEscritorio}>

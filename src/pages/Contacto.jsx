@@ -1,8 +1,9 @@
-import { useState } from 'react';
+import { useEffect, useRef, useState } from 'react';
 import { ChevronDown, CircleCheck, Send } from 'lucide-react';
 import MapaUnimet from '../components/MapaUnimet';
 import Button from '../components/ui/Button';
 import { AUTORIDADES_DDBE, DDBE_NOMBRE } from '../data/ddbe';
+import { desplazarA } from '../lib/desplazar';
 import { isSupabaseConfigured, supabase } from '../lib/supabase';
 
 /*
@@ -39,6 +40,12 @@ function FormularioContacto() {
   const [datos, setDatos] = useState(VACIO);
   const [estado, setEstado] = useState('editando'); // editando | enviando | enviado | error
 
+  // Tras enviar, la confirmación queda arriba de la vista (el bloque es más bajo que el formulario).
+  const anclaExito = useRef(null);
+  useEffect(() => {
+    if (estado === 'enviado') desplazarA(anclaExito.current);
+  }, [estado]);
+
   const cambiar = (campo) => (e) => setDatos((d) => ({ ...d, [campo]: e.target.value }));
 
   async function enviar(event) {
@@ -66,7 +73,11 @@ function FormularioContacto() {
 
   if (estado === 'enviado') {
     return (
-      <div role="status" className="rounded-card bg-unimet-blue-50 p-6 sm:p-8">
+      <div
+        ref={anclaExito}
+        role="status"
+        className="scroll-mt-24 rounded-card bg-unimet-blue-50 p-6 sm:p-8"
+      >
         <CircleCheck aria-hidden="true" strokeWidth={1.5} className="size-9 text-unimet-blue" />
         <h2 className="mt-4 text-h3 text-ink">Mensaje enviado</h2>
         <p className="mt-2 text-ink-muted">

@@ -72,7 +72,7 @@ export default function Acceso() {
       <Card as="section" className="entrada mx-auto max-w-md border border-line p-6 sm:p-8">
         <div className="flex items-center gap-2 text-emerald-700">
           <CircleCheck aria-hidden="true" strokeWidth={1.75} className="size-5 shrink-0" />
-          <span className="text-label uppercase">Sesión activa</span>
+          <span className="text-sm font-semibold">Sesión activa</span>
         </div>
         <h1 className="mt-3 text-h2 text-unimet-blue">Ya iniciaste sesión</h1>
         <p className="mt-2 text-sm text-ink-muted">
@@ -98,8 +98,7 @@ export default function Acceso() {
 
   return (
     <Card as="section" className="entrada mx-auto max-w-md border border-line p-6 sm:p-8">
-      <p className="text-label uppercase text-unimet-orange-ink">Acceso sin contraseña</p>
-      <h1 className="mt-2 text-h2 text-unimet-blue">Inicia sesión en RESIMET</h1>
+      <h1 className="text-h2 text-unimet-blue">Inicia sesión en RESIMET</h1>
       <p className="mt-2 text-sm text-ink-muted">
         Usa tu cuenta de Google (institucional UNIMET o Gmail) o recibe un enlace de acceso directo
         en cualquier otro correo (Outlook, Yahoo, iCloud).

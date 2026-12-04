@@ -31,8 +31,10 @@ const VARIANTS = {
     'border-[1.5px] border-unimet-blue/30 bg-white text-unimet-blue hover:border-unimet-blue hover:bg-unimet-blue-50',
 };
 
-// Todas las alturas cumplen el mínimo táctil de 44 px.
+// md y lg cumplen el mínimo táctil de 44 px; sm (40 px) es para acciones secundarias
+// dentro de tarjetas y paneles (descargas, editar, cancelar).
 const SIZES = {
+  sm: 'min-h-10 px-4 text-sm',
   md: 'min-h-11 px-5 text-[0.9375rem]',
   lg: 'min-h-13 px-7 text-base',
 };

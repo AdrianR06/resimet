@@ -176,7 +176,7 @@ export default function FormularioBaja() {
               id="baja-tipo-doc"
               value={datos.tipo_documento}
               onChange={actualizar('tipo_documento')}
-              className={CAMPO}
+              className={`${CAMPO} campo-select`}
             >
               <option value="V">V · Cédula venezolana</option>
               <option value="E">E · Cédula extranjera</option>
@@ -226,7 +226,7 @@ export default function FormularioBaja() {
               id="baja-motivo"
               value={datos.motivo}
               onChange={actualizar('motivo')}
-              className={CAMPO}
+              className={`${CAMPO} campo-select`}
             >
               {MOTIVOS_BAJA.map((m) => (
                 <option key={m.value} value={m.value}>

@@ -7,7 +7,7 @@ const NAV_LINKS = [
   { to: '/documentos', label: 'Documentos' },
   { to: '/formularios', label: 'Formularios' },
   { to: '/contacto', label: 'Contacto' },
-  { to: '/guia', label: 'Guía' },
+  { to: '/guia', label: 'Guía Caracas' },
 ];
 
 /**

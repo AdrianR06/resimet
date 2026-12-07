@@ -1,6 +1,8 @@
 import {
+  Banknote,
   BusFront,
   ClipboardCheck,
+  ClipboardList,
   ConciergeBell,
   MapPin,
   Search,
@@ -8,12 +10,43 @@ import {
   Wallet,
 } from 'lucide-react';
 import Button from '../components/ui/Button';
+import CalculadoraPresupuesto from '../components/recomendaciones/CalculadoraPresupuesto';
+import CanalesReporte from '../components/recomendaciones/CanalesReporte';
+import ChecklistVisita from '../components/recomendaciones/ChecklistVisita';
+import { SEGURIDAD_PAGOS } from '../data/contenidoDDBE';
 
 /*
  * "¿Cómo elegir mi residencia?": los 6 consejos de la DDBE en texto (antes eran imágenes).
  * Seguridad va resaltada porque el propio consejo la llama "lo primordial",
  * y sus preguntas van en lista para usarlas como checklist en la visita.
+ *
+ * Debajo: checklist de visita, seguridad al pagar, calculadora de presupuesto y canales
+ * de reporte. Los textos PENDIENTE DDBE viven en src/data/contenidoDDBE.js.
  */
+
+const SECCIONES = [
+  { id: 'consejos', label: 'Consejos' },
+  { id: 'visita', label: 'Checklist de visita' },
+  { id: 'pagos', label: 'Seguridad al pagar' },
+  { id: 'presupuesto', label: 'Presupuesto mensual' },
+  { id: 'reportar', label: 'Reportar y emergencias' },
+];
+
+const ICONOS_PAGOS = [Banknote, ClipboardList];
+
+function Seccion({ id, titulo, descripcion, children }) {
+  return (
+    <section aria-labelledby={`${id}-titulo`} id={id} className="mt-section scroll-mt-24">
+      <header className="max-w-prose">
+        <h2 id={`${id}-titulo`} className="text-h2 text-ink">
+          {titulo}
+        </h2>
+        {descripcion && <p className="mt-heading text-ink-muted">{descripcion}</p>}
+      </header>
+      <div className="mt-content">{children}</div>
+    </section>
+  );
+}
 
 const CONSEJOS = [
   {
@@ -102,11 +135,79 @@ export default function Recomendaciones() {
         </p>
       </header>
 
-      <ol className="mt-content grid max-w-5xl gap-4 md:grid-cols-2 lg:gap-5">
+      <nav aria-label="En esta página" className="no-imprimir mt-6">
+        <ul className="flex flex-wrap gap-2">
+          {SECCIONES.map((s) => (
+            <li key={s.id}>
+              <a
+                href={`#${s.id}`}
+                className="inline-flex min-h-10 items-center rounded-full border border-line bg-white px-4 text-sm font-medium text-ink-muted transition-colors hover:border-unimet-blue/40 hover:text-unimet-blue"
+              >
+                {s.label}
+              </a>
+            </li>
+          ))}
+        </ul>
+      </nav>
+
+      <ol
+        id="consejos"
+        className="mt-content grid max-w-5xl scroll-mt-24 gap-4 md:grid-cols-2 lg:gap-5"
+      >
         {CONSEJOS.map((c) => (
           <Consejo key={c.titulo} {...c} />
         ))}
       </ol>
+
+      <div className="max-w-5xl">
+        <Seccion
+          id="visita"
+          titulo="Cuando vayas a visitarla"
+          descripcion="Usa esta lista en la visita para no olvidar nada. Puedes marcarla en el teléfono o imprimirla."
+        >
+          <ChecklistVisita />
+        </Seccion>
+
+        <Seccion id="pagos" titulo="Antes de pagar">
+          <ul className="grid gap-4 md:grid-cols-2">
+            {SEGURIDAD_PAGOS.items.map((item, i) => {
+              const Icono = ICONOS_PAGOS[i] ?? Banknote;
+              return (
+                <li
+                  key={item.titulo}
+                  className="flex items-start gap-4 rounded-card border border-unimet-orange-100 bg-unimet-orange-50 p-5 sm:p-6"
+                >
+                  <Icono
+                    aria-hidden="true"
+                    strokeWidth={1.75}
+                    className="mt-0.5 size-6 shrink-0 text-unimet-orange-ink"
+                  />
+                  <div>
+                    <h3 className="text-h3 text-ink">{item.titulo}</h3>
+                    <p className="mt-1.5 text-ink-muted">{item.texto}</p>
+                  </div>
+                </li>
+              );
+            })}
+          </ul>
+        </Seccion>
+
+        <Seccion
+          id="presupuesto"
+          titulo="Calcula tu presupuesto mensual"
+          descripcion="Escribe cuánto gastarías al mes en cada rubro para ver el total. No se guarda nada."
+        >
+          <CalculadoraPresupuesto />
+        </Seccion>
+
+        <Seccion
+          id="reportar"
+          titulo="Si algo sale mal"
+          descripcion="Cómo avisar a RESIMET y a quién llamar en una emergencia."
+        >
+          <CanalesReporte />
+        </Seccion>
+      </div>
 
       <section
         aria-labelledby="buscar-titulo"

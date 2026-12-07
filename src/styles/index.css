@@ -271,3 +271,28 @@
   background-position: right 0.875rem center;
   background-size: 1rem;
 }
+
+/*
+ * Impresión: fuera encabezado, pie y controles. Con body.imprimir-checklist
+ * (botón "Imprimir" del checklist de visita) solo se imprime ese bloque.
+ */
+@media print {
+  #root > div > header,
+  #root > div > footer,
+  .no-imprimir {
+    display: none !important;
+  }
+  body.imprimir-checklist * {
+    visibility: hidden;
+  }
+  body.imprimir-checklist #checklist-visita,
+  body.imprimir-checklist #checklist-visita * {
+    visibility: visible;
+  }
+  body.imprimir-checklist #checklist-visita {
+    position: absolute;
+    inset: 0 0 auto 0;
+    border: 0;
+    padding: 0;
+  }
+}

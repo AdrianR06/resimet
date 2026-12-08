@@ -1,8 +1,8 @@
 import { useEffect, useRef, useState } from 'react';
-import { ChevronDown, CircleCheck, Send } from 'lucide-react';
+import { ChevronDown, CircleCheck, Mail, Send } from 'lucide-react';
 import MapaUnimet from '../components/MapaUnimet';
 import Button from '../components/ui/Button';
-import { AUTORIDADES_DDBE, DDBE_NOMBRE } from '../data/ddbe';
+import { AUTORIDADES_DDBE, CORREO_RESIDENCIAS, DDBE_NOMBRE } from '../data/ddbe';
 import { desplazarA } from '../lib/desplazar';
 import { isSupabaseConfigured, supabase } from '../lib/supabase';
 
@@ -81,7 +81,7 @@ function FormularioContacto() {
         <CircleCheck aria-hidden="true" strokeWidth={1.5} className="size-9 text-unimet-blue" />
         <h2 className="mt-4 text-h3 text-ink">Mensaje enviado</h2>
         <p className="mt-2 text-ink-muted">
-          Gracias por escribirnos. El equipo de la DDBE revisará tu mensaje y te responderá al
+          Gracias por escribirnos. El equipo de RESIMET revisará tu mensaje y te responderá al
           correo que indicaste.
         </p>
         <Button variant="outline" className="mt-6" onClick={() => setEstado('editando')}>
@@ -224,8 +224,8 @@ export default function Contacto() {
       <header className="max-w-prose">
         <h1 className="text-h1 text-unimet-blue">Contacto</h1>
         <p className="mt-heading text-lead text-ink-muted">
-          ¿Tienes dudas sobre RESIMET o quieres ofrecer un alojamiento? Escríbenos y el equipo de la
-          DDBE revisará tu mensaje.
+          ¿Tienes dudas sobre RESIMET o quieres ofrecer un alojamiento? Escríbenos y el equipo de
+          RESIMET revisará tu mensaje.
         </p>
       </header>
 
@@ -235,6 +235,18 @@ export default function Contacto() {
         </section>
 
         <aside aria-labelledby="ddbe-contacto-titulo" className="grid content-start gap-8">
+          {CORREO_RESIDENCIAS && (
+            <div className="rounded-card bg-surface p-5">
+              <p className="text-sm font-semibold text-ink">¿Prefieres escribir por correo?</p>
+              <a
+                href={`mailto:${CORREO_RESIDENCIAS}`}
+                className="mt-1 inline-flex min-h-11 items-center gap-2 font-semibold break-all text-unimet-blue hover:underline"
+              >
+                <Mail aria-hidden="true" strokeWidth={1.75} className="size-4.5 shrink-0" />
+                {CORREO_RESIDENCIAS}
+              </a>
+            </div>
+          )}
           <div>
             <h2 id="ddbe-contacto-titulo" className="text-h3 text-ink">
               {DDBE_NOMBRE} (DDBE)

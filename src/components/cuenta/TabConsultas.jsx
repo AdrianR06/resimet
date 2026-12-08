@@ -19,7 +19,7 @@ export default function TabConsultas({ consultas }) {
         <h2 className="mt-3 text-h3 text-ink">No has enviado consultas todavía</h2>
         <p className="mx-auto mt-2 max-w-md text-sm text-ink-muted">
           Desde la ficha de cualquier residencia en el catálogo puedes pulsar “Consultar” para
-          escribirle directamente a la DDBE.
+          escribirle directamente a RESIMET.
         </p>
         <div className="mt-5">
           <Button to="/catalogo" variant="secondary" icon={ArrowRight} iconPosition="end">

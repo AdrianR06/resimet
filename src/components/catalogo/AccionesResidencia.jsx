@@ -180,7 +180,7 @@ export default function AccionesResidencia({ unidad }) {
         <Aviso tipo="ok">
           <span className="flex items-start gap-2">
             <CircleCheck aria-hidden="true" strokeWidth={1.75} className="mt-0.5 size-4 shrink-0" />
-            Consulta enviada. La DDBE la revisará y te responderá.
+            Consulta enviada. El equipo de RESIMET la revisará y te responderá.
           </span>
         </Aviso>
       )}

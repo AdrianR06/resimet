@@ -190,7 +190,7 @@ export default function FormularioPerfilEstudiante({
           </h2>
           <p className="mt-2 text-sm text-ink-muted">
             Solo llenas estos datos una vez. Con tu perfil activo podrás guardar favoritos, enviar
-            consultas a la DDBE, registrar solicitudes de búsqueda y reportar incidencias.
+            consultas a RESIMET, registrar solicitudes de búsqueda y reportar incidencias.
           </p>
         </div>
 

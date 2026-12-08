@@ -19,7 +19,7 @@ const BADGE_REPORTE = {
 
 const LABEL_ESTADO = {
   nuevo: 'Recibido',
-  en_revision: 'En revisión DDBE',
+  en_revision: 'En revisión',
   cerrado: 'Cerrado',
 };
 
@@ -50,7 +50,9 @@ export default function TabReportes({ reportes, unidadesCatalogo, userId, onRefr
       return;
     }
     if (descripcion.trim().length < 15) {
-      setErrorMsg('Describe lo ocurrido con al menos 15 caracteres para ayudar a la DDBE.');
+      setErrorMsg(
+        'Describe lo ocurrido con al menos 15 caracteres para ayudar al equipo de RESIMET.'
+      );
       return;
     }
     if (!supabase) return;
@@ -82,7 +84,7 @@ export default function TabReportes({ reportes, unidadesCatalogo, userId, onRefr
       <Card className="border border-line p-6">
         <h2 className="text-h3 text-unimet-blue">Reportar una irregularidad</h2>
         <p className="mt-1.5 text-sm text-ink-muted">
-          Los reportes son confidenciales y solo los revisa el personal autorizado de la DDBE.
+          Los reportes son confidenciales y solo los revisa el personal autorizado de RESIMET.
         </p>
 
         <form onSubmit={handleSubmit} className="mt-5 space-y-4">
@@ -131,7 +133,7 @@ export default function TabReportes({ reportes, unidadesCatalogo, userId, onRefr
               id="rep-desc"
               rows={4}
               maxLength={2000}
-              placeholder="Indica qué sucedió y cualquier detalle relevante para que la DDBE pueda dar seguimiento."
+              placeholder="Indica qué sucedió y cualquier detalle relevante para que RESIMET pueda dar seguimiento."
               value={descripcion}
               onChange={(e) => setDescripcion(e.target.value)}
               className={`${CAMPO} resize-y`}
@@ -153,7 +155,7 @@ export default function TabReportes({ reportes, unidadesCatalogo, userId, onRefr
               className="flex items-center gap-2 rounded-control border border-emerald-200 bg-emerald-50 p-3 text-sm text-emerald-800"
             >
               <CircleCheck aria-hidden="true" className="size-4 shrink-0" />
-              Reporte enviado a la DDBE de forma confidencial.
+              Reporte enviado a RESIMET de forma confidencial.
             </p>
           )}
 

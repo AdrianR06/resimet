@@ -1,4 +1,5 @@
 import { useCallback, useEffect, useState } from 'react';
+import { useSearchParams } from 'react-router-dom';
 import {
   BadgeCheck,
   Flag,
@@ -20,10 +21,16 @@ import TabConsultas from '../components/cuenta/TabConsultas';
 import TabSolicitudes from '../components/cuenta/TabSolicitudes';
 import TabReportes from '../components/cuenta/TabReportes';
 
+const TABS_VALIDAS = ['favoritos', 'consultas', 'solicitudes', 'reportes'];
+
 export default function Cuenta() {
   const { user, isAdmin, loading, signOut } = useAuth();
 
-  const [tab, setTab] = useState('favoritos');
+  // ?tab=reportes (u otra pestaña) abre esa pestaña; lo usan los enlaces de /recomendaciones.
+  const [searchParams] = useSearchParams();
+  const [tab, setTab] = useState(() =>
+    TABS_VALIDAS.includes(searchParams.get('tab')) ? searchParams.get('tab') : 'favoritos'
+  );
   const [editandoPerfil, setEditandoPerfil] = useState(false);
 
   const [cargandoDatos, setCargandoDatos] = useState(false);

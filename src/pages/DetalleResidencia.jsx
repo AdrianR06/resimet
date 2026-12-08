@@ -276,7 +276,7 @@ export default function DetalleResidencia() {
               <AccionesResidencia unidad={u} />
             </div>
             <p className="mt-4 border-t border-line pt-4 text-sm text-ink-muted">
-              Las consultas le llegan a la DDBE, no al proveedor. Así la universidad te orienta y
+              Las consultas le llegan a RESIMET, no al proveedor. Así la universidad te orienta y
               conoce cada caso.
             </p>
           </div>

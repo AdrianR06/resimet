@@ -121,7 +121,7 @@ export default function PasoProveedor({ proveedor, errores, onChange }) {
             id="tipo-doc"
             value={proveedor.tipo_documento}
             onChange={(e) => onChange({ ...proveedor, tipo_documento: e.target.value })}
-            className={CAMPO}
+            className={`${CAMPO} campo-select`}
           >
             {esNatural ? (
               <>
@@ -196,7 +196,7 @@ export default function PasoProveedor({ proveedor, errores, onChange }) {
               id="nacionalidad"
               value={proveedor.nacionalidad}
               onChange={(e) => onChange({ ...proveedor, nacionalidad: e.target.value })}
-              className={CAMPO}
+              className={`${CAMPO} campo-select`}
             >
               {NACIONALIDADES.map((n) => (
                 <option key={n.value} value={n.value}>

@@ -1,8 +1,10 @@
 import { useCallback, useEffect, useState } from 'react';
+import { useSearchParams } from 'react-router-dom';
 import {
   BadgeCheck,
   Flag,
   Heart,
+  LogIn,
   LogOut,
   MessageCircle,
   Search,
@@ -19,10 +21,16 @@ import TabConsultas from '../components/cuenta/TabConsultas';
 import TabSolicitudes from '../components/cuenta/TabSolicitudes';
 import TabReportes from '../components/cuenta/TabReportes';
 
+const TABS_VALIDAS = ['favoritos', 'consultas', 'solicitudes', 'reportes'];
+
 export default function Cuenta() {
   const { user, isAdmin, loading, signOut } = useAuth();
 
-  const [tab, setTab] = useState('favoritos');
+  // ?tab=reportes (u otra pestaña) abre esa pestaña; lo usan los enlaces de /recomendaciones.
+  const [searchParams] = useSearchParams();
+  const [tab, setTab] = useState(() =>
+    TABS_VALIDAS.includes(searchParams.get('tab')) ? searchParams.get('tab') : 'favoritos'
+  );
   const [editandoPerfil, setEditandoPerfil] = useState(false);
 
   const [cargandoDatos, setCargandoDatos] = useState(false);
@@ -121,16 +129,13 @@ export default function Cuenta() {
   if (!user) {
     return (
       <Card className="entrada mx-auto max-w-xl border border-line p-8">
-        <p className="text-label font-semibold text-unimet-orange-ink uppercase">
-          Área personal del estudiante
-        </p>
-        <h1 className="mt-2 text-h1 text-unimet-blue">Mi cuenta</h1>
+        <h1 className="text-h1 text-unimet-blue">Mi cuenta</h1>
         <p className="mt-3 text-ink-muted">
           Inicia sesión con Google o mediante enlace por correo para guardar residencias favoritas,
           enviar consultas, registrar solicitudes de búsqueda y reportar irregularidades.
         </p>
         <div className="mt-6">
-          <Button to="/acceso" variant="primary" size="lg">
+          <Button to="/acceso" variant="secondary" icon={LogIn}>
             Iniciar sesión
           </Button>
         </div>

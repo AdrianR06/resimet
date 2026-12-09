@@ -111,9 +111,9 @@ export default function Logo({ brand = 'resimet', tone = 'dark', className = 'h-
   return (
     <span className={`inline-flex items-center gap-2.5 leading-none ${color}`}>
       <ResimetIsotipo className={`${className} w-auto shrink-0`} />
-      <span className="flex flex-col">
+      <span className="flex flex-col whitespace-nowrap">
         <span className="text-[1.25rem] font-bold tracking-[-0.03em]">RESIMET</span>
-        <span className={`mt-0.5 text-[0.625rem] font-semibold tracking-[0.09em] ${subColor}`}>
+        <span className={`mt-0.5 text-[0.6875rem] font-semibold tracking-[0.08em] ${subColor}`}>
           DDBE · UNIMET
         </span>
       </span>

@@ -1,4 +1,4 @@
-import { Link } from 'react-router-dom';
+import Button from './ui/Button';
 
 /**
  * Pantalla provisional reutilizable mientras se construye cada módulo.
@@ -16,12 +16,8 @@ export default function PlaceholderPage({ title, description, badge, actionTo, a
       <p className="mt-3 max-w-2xl text-slate-600">{description}</p>
       {actionTo && actionLabel && (
         <div className="mt-6">
-          <Link
-            to={actionTo}
-            className="inline-flex items-center rounded-lg bg-unimet-orange px-4 py-2.5 text-sm font-semibold text-white transition-colors hover:bg-unimet-orange-dark"
-          >
-            {actionLabel}
-          </Link>
+          {/* Botón estándar: texto oscuro sobre naranja (el blanco no alcanza contraste AA). */}
+          <Button to={actionTo}>{actionLabel}</Button>
         </div>
       )}
     </section>

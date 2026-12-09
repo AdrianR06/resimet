@@ -13,10 +13,11 @@ import { AUTORIDADES_DDBE, CORREO_RESIDENCIAS, DDBE_NOMBRE } from '../../data/dd
 const GERENCIA = AUTORIDADES_DDBE.find((a) => a.cargo.includes('Socioeconómica'));
 
 const ENLACES_PIE = [
+  { to: '/quienes-somos', label: '¿Quiénes somos?' },
   { to: '/catalogo', label: 'Catálogo de residencias' },
   { to: '/recomendaciones', label: '¿Cómo elegir mi residencia?' },
   { to: '/documentos', label: 'Documentos' },
-  { to: '/formularios', label: 'Ofrece tu alojamiento' },
+  { to: '/formularios', label: 'Quiero ser proveedor' },
 ];
 
 const enlace =
@@ -41,7 +42,7 @@ export default function PiePagina() {
         </div>
 
         <div>
-          <Titulo>Contacto DDBE</Titulo>
+          <Titulo>Contacto</Titulo>
           <ul className="mt-3 grid gap-1">
             {GERENCIA && (
               <li className="pb-2">

@@ -115,7 +115,7 @@ export default function TabSolicitudes({ solicitudes, zonas, userId, onRefrescar
       <Card className="border border-line p-6">
         <h2 className="text-h3 text-unimet-blue">Registrar solicitud de búsqueda</h2>
         <p className="mt-1.5 text-sm text-ink-muted">
-          Cuéntale a la DDBE qué zona y presupuesto buscas. Esto ayuda a orientar nuevas ofertas de
+          Cuéntale a RESIMET qué zona y presupuesto buscas. Esto ayuda a orientar nuevas ofertas de
           proveedores.
         </p>
 
@@ -148,7 +148,7 @@ export default function TabSolicitudes({ solicitudes, zonas, userId, onRefrescar
                 id="sol-pres"
                 type="number"
                 min="1"
-                step="10"
+                step="1"
                 placeholder="Ej. 300"
                 value={presupuestoMax}
                 onChange={(e) => setPresupuestoMax(e.target.value)}

@@ -3,6 +3,7 @@ import { BrowserRouter, Route, Routes } from 'react-router-dom';
 import { AuthProvider } from './context/AuthContext';
 import Layout from './components/Layout';
 import Inicio from './pages/Inicio';
+import QuienesSomos from './pages/QuienesSomos';
 import Recomendaciones from './pages/Recomendaciones';
 import Catalogo from './pages/Catalogo';
 import DetalleResidencia from './pages/DetalleResidencia';
@@ -27,6 +28,7 @@ export default function App() {
           <Route element={<Layout />}>
             {/* Rutas públicas */}
             <Route index element={<Inicio />} />
+            <Route path="quienes-somos" element={<QuienesSomos />} />
             <Route path="recomendaciones" element={<Recomendaciones />} />
             <Route path="catalogo" element={<Catalogo />} />
             <Route path="catalogo/:id" element={<DetalleResidencia />} />

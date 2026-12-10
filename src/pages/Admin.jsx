@@ -7,6 +7,8 @@ import {
   RefreshCw,
   Search,
   ShieldAlert,
+  SlidersHorizontal,
+  UserCheck,
   UserRound,
 } from 'lucide-react';
 import { useAuth } from '../context/useAuth';
@@ -18,6 +20,8 @@ import TabPostulaciones from '../components/admin/TabPostulaciones';
 import TabUnidades from '../components/admin/TabUnidades';
 import TabBandejas from '../components/admin/TabBandejas';
 import TabSolicitudes from '../components/admin/TabSolicitudes';
+import TabCatalogos from '../components/admin/TabCatalogos';
+import TabEstudiantes from '../components/admin/TabEstudiantes';
 
 const SELECT_UNIDADES_ADMIN = `
   id, codigo, titulo, descripcion, tipo_unidad, capacidad, bano_privado,
@@ -49,6 +53,11 @@ export default function Admin() {
   const [consultas, setConsultas] = useState([]);
   const [reportes, setReportes] = useState([]);
   const [solicitudes, setSolicitudes] = useState([]);
+  const [zonas, setZonas] = useState([]);
+  const [servicios, setServicios] = useState([]);
+  const [comodidades, setComodidades] = useState([]);
+  const [formasPago, setFormasPago] = useState([]);
+  const [estudiantes, setEstudiantes] = useState([]);
   const [cargandoDatos, setCargandoDatos] = useState(false);
   const [errorCarga, setErrorCarga] = useState('');
 
@@ -57,40 +66,68 @@ export default function Admin() {
     setCargandoDatos(true);
     setErrorCarga('');
 
-    const [unidadesRes, mensajesRes, consultasRes, reportesRes, solicitudesRes] = await Promise.all(
-      [
-        supabase
-          .from('unidad')
-          .select(SELECT_UNIDADES_ADMIN)
-          .order('creado_en', { ascending: false }),
-        supabase.from('mensaje_contacto').select('*').order('creado_en', { ascending: false }),
-        supabase
-          .from('consulta')
-          .select(
-            'id, asunto, mensaje, estado, creado_en, estudiante ( nombres, apellidos, carnet ), unidad ( codigo, titulo )'
-          )
-          .order('creado_en', { ascending: false }),
-        supabase
-          .from('reporte')
-          .select(
-            'id, tipo, descripcion, estado, creado_en, estudiante ( nombres, apellidos, carnet ), unidad ( codigo, titulo )'
-          )
-          .order('creado_en', { ascending: false }),
-        supabase
-          .from('solicitud_busqueda')
-          .select(
-            'id, zona_id, presupuesto_max, comentarios, estado, creado_en, zona ( id, nombre, municipio ), solicitud_tipo_alojamiento ( tipo_unidad ), estudiante ( nombres, apellidos, carnet, rol, verificado )'
-          )
-          .order('creado_en', { ascending: false }),
-      ]
-    );
+    const [
+      unidadesRes,
+      mensajesRes,
+      consultasRes,
+      reportesRes,
+      solicitudesRes,
+      zonasRes,
+      serviciosRes,
+      comodidadesRes,
+      formasPagoRes,
+      estudiantesRes,
+    ] = await Promise.all([
+      supabase
+        .from('unidad')
+        .select(SELECT_UNIDADES_ADMIN)
+        .order('creado_en', { ascending: false }),
+      supabase.from('mensaje_contacto').select('*').order('creado_en', { ascending: false }),
+      supabase
+        .from('consulta')
+        .select(
+          'id, asunto, mensaje, estado, creado_en, estudiante ( nombres, apellidos, carnet ), unidad ( codigo, titulo )'
+        )
+        .order('creado_en', { ascending: false }),
+      supabase
+        .from('reporte')
+        .select(
+          'id, tipo, descripcion, estado, creado_en, estudiante ( nombres, apellidos, carnet ), unidad ( codigo, titulo )'
+        )
+        .order('creado_en', { ascending: false }),
+      supabase
+        .from('solicitud_busqueda')
+        .select(
+          'id, zona_id, presupuesto_max, comentarios, estado, creado_en, zona ( id, nombre, municipio ), solicitud_tipo_alojamiento ( tipo_unidad ), estudiante ( nombres, apellidos, carnet, rol, verificado )'
+        )
+        .order('creado_en', { ascending: false }),
+      supabase
+        .from('zona')
+        .select('id, nombre, parroquia, municipio, estado')
+        .order('nombre', { ascending: true }),
+      supabase.from('servicio').select('id, nombre').order('nombre', { ascending: true }),
+      supabase.from('comodidad').select('id, nombre').order('nombre', { ascending: true }),
+      supabase.from('forma_pago').select('id, nombre').order('nombre', { ascending: true }),
+      supabase
+        .from('estudiante')
+        .select(
+          'id, carnet, cedula, comprobante_admision, nombres, apellidos, telefono, rol, estado_procedencia, verificado, creado_en, estudiante_programa ( programa ( id, nombre, nivel ) )'
+        )
+        .order('verificado', { ascending: true })
+        .order('creado_en', { ascending: false }),
+    ]);
 
     const err =
       unidadesRes.error ||
       mensajesRes.error ||
       consultasRes.error ||
       reportesRes.error ||
-      solicitudesRes.error;
+      solicitudesRes.error ||
+      zonasRes.error ||
+      serviciosRes.error ||
+      comodidadesRes.error ||
+      formasPagoRes.error ||
+      estudiantesRes.error;
     if (err) {
       setErrorCarga(`Error al cargar el panel de administración: ${err.message}`);
     } else {
@@ -99,6 +136,11 @@ export default function Admin() {
       setConsultas(consultasRes.data || []);
       setReportes(reportesRes.data || []);
       setSolicitudes(solicitudesRes.data || []);
+      setZonas(zonasRes.data || []);
+      setServicios(serviciosRes.data || []);
+      setComodidades(comodidadesRes.data || []);
+      setFormasPago(formasPagoRes.data || []);
+      setEstudiantes(estudiantesRes.data || []);
     }
 
     setCargandoDatos(false);
@@ -166,6 +208,8 @@ export default function Admin() {
     consultas.filter((c) => c.estado === 'nuevo').length;
   const totalReportesAbiertos = reportes.filter((r) => r.estado !== 'cerrado').length;
   const totalSolicitudesActivas = solicitudes.filter((s) => s.estado === 'activa').length;
+  const totalCatalogos = zonas.length + servicios.length + comodidades.length + formasPago.length;
+  const totalEstudiantesPendientes = estudiantes.filter((e) => !e.verificado).length;
 
   const pestanas = [
     {
@@ -191,6 +235,18 @@ export default function Admin() {
       label: 'Solicitudes de búsqueda',
       count: totalSolicitudesActivas,
       icon: Search,
+    },
+    {
+      id: 'catalogos',
+      label: 'Catálogos',
+      count: totalCatalogos,
+      icon: SlidersHorizontal,
+    },
+    {
+      id: 'estudiantes',
+      label: 'Verificación',
+      count: totalEstudiantesPendientes,
+      icon: UserCheck,
     },
   ];
 
@@ -302,6 +358,18 @@ export default function Admin() {
             />
           )}
           {tab === 'solicitudes' && <TabSolicitudes solicitudes={solicitudes} />}
+          {tab === 'catalogos' && (
+            <TabCatalogos
+              zonas={zonas}
+              servicios={servicios}
+              comodidades={comodidades}
+              formasPago={formasPago}
+              onRefrescar={cargarPanel}
+            />
+          )}
+          {tab === 'estudiantes' && (
+            <TabEstudiantes estudiantes={estudiantes} onRefrescar={cargarPanel} />
+          )}
         </div>
       )}
     </div>

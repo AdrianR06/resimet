@@ -10,7 +10,7 @@ const ESTADOS_SOLICITUD = [
 ];
 
 const CAMPO =
-  'block min-h-11 w-full rounded-control border border-line bg-white px-3.5 py-2.5 text-sm text-ink';
+  'campo-select block min-h-11 w-full rounded-control border border-line bg-white px-3.5 py-2.5 text-sm text-ink focus-visible:border-unimet-blue focus-visible:outline-2 focus-visible:outline-offset-1 focus-visible:outline-unimet-blue/30';
 
 function firstOf(val) {
   return Array.isArray(val) ? val[0] : val;

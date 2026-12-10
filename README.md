@@ -1,6 +1,13 @@
 # RESIMET — Residencias Estudiantiles UNIMET
 
-Plataforma web del programa **RESIMET** de la Gerencia de Atención Socioeconómica Estudiantil (DDBE) de la Universidad Metropolitana. Conecta a estudiantes foráneos y aspirantes con proveedores de alojamiento verificados, reemplazando el flujo manual anterior (Google Sites, Google Forms, Excel y Apps Script).
+Plataforma web del programa **RESIMET** de la Gerencia de Atención Socioeconómica Estudiantil (DDBE) de la Universidad Metropolitana (`residenciasestudiantiles@unimet.edu.ve`). Conecta a estudiantes foráneos y aspirantes con proveedores de alojamiento verificados, reemplazando el flujo manual anterior (Google Sites, Google Forms, Excel y Apps Script).
+
+## Módulos principales
+
+- **Portal público:** Inicio, ¿Quiénes Somos?, ¿Cómo elegir mi residencia?, Catálogo con filtros y fichas protegidas (`RES-XXX`), Documentos oficiales descargables con vista previa y Contacto general.
+- **Quiero ser proveedor (sin cuenta):** Aceptación obligatoria de Términos y Condiciones, postulación multipaso con múltiples unidades y compresión de fotos, autogestión de actualización/vigencia y baja con validación segura (`Cédula/RIF + Código + Correo`).
+- **Área personal del estudiante (`/cuenta`):** Inicio de sesión sin contraseña (Google OAuth o enlace mágico), perfil socioeconómico único que autocompleta _Solicitar Residencia_, Favoritos, Consultas/Solicitudes, Solicitudes de búsqueda y Reportes confidenciales.
+- **Panel administrativo DDBE (`/admin`):** Gestión protegida de proveedores, inspección y ciclo de vida del catálogo, atención de solicitudes estudiantiles y bandejas confidenciales.
 
 ## Stack tecnológico
 

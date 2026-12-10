@@ -30,18 +30,18 @@ Este documento define el contexto técnico, la arquitectura y las convenciones d
 
 ## 3. Rutas principales
 
-- **Públicas:** `/`, `/recomendaciones`, `/catalogo`, `/catalogo/:id`, `/documentos`, `/formularios`, `/contacto`, `/guia`
-- **Acceso y privadas:** `/acceso`, `/cuenta` (estudiante / aspirante), `/admin` (personal DDBE)
+- **Públicas:** `/`, `/quienes-somos` _(Sprint 3)_, `/recomendaciones`, `/catalogo`, `/catalogo/:id`, `/documentos`, `/formularios` (_Quiero ser proveedor_: postulación, actualización/vigencia y baja), `/contacto`, `/guia`
+- **Acceso y privadas:** `/acceso`, `/cuenta` (perfil enriquecido del estudiante/aspirante, favoritos, solicitudes de residencia, búsquedas y reportes), `/admin` (personal DDBE: `Data Proveedores`, `Data Catálogo`, `Data Residentes` y bandejas)
 
 ## 4. Invariantes de arquitectura y modelo de datos
 
 Respetar siempre estas reglas al proponer cambios de frontend o base de datos:
 
-1. **Separación `inmueble` vs. `unidad`:** un proveedor puede ofrecer múltiples inmuebles y cada inmueble múltiples unidades arrendables. Los `servicios` pertenecen al `inmueble`; las `comodidades` y las `imagenes` pertenecen a la `unidad`.
-2. **Proveedor con generalización disjunta:** `proveedor` se especializa en `persona_natural` (cédula `V`/`E`) u `organizacion` (RIF `J`/`G`).
-3. **Nada se borra, se registra historial:** el frontend nunca ejecuta `DELETE` sobre unidades ni cambia `unidad.estado` directamente; los cambios de estado ocurren al registrar filas en `revision` (aprobación/rechazo con motivo) o en `baja` (sincronizado con triggers en PostgreSQL).
-4. **Identidad en Supabase Auth:** `estudiante.id` y `administrador.id` referencian `auth.users.id`; el correo electrónico no se duplica en tablas propias.
-5. **Seguridad por diseño (RLS):** el catálogo público solo lee unidades en estado `aprobada` y jamás expone datos personales del proveedor. Las fotos de proveedores son opcionales, requieren consentimiento y solo son visibles con sesión iniciada.
+1. **Separación `inmueble` vs. `unidad`:** un proveedor puede ofrecer múltiples inmuebles y cada inmueble múltiples unidades arrendables (`sexo_aceptado`, `cupos_disponibles`, etc.). Los `servicios` pertenecen al `inmueble`; las `comodidades` y las `imagenes` pertenecen a la `unidad`.
+2. **Proveedor con generalización disjunta y T&C obligatorios:** `proveedor` se especializa en `persona_natural` (cédula `V`/`E`) u `organizacion` (RIF `J`/`G`). Toda postulación requiere aceptar previamente los **Términos y Condiciones (11 cláusulas)** registrando `tyc_aceptado_en`. La autogestión sin contraseña (_Actualizar Residencia / Confirmar Vigencia_ y _Dar de baja_) exige siempre validación combinada (**Cédula/RIF + Código `RES-XXX` + Correo registrado**), nunca solo cédula.
+3. **Nada se borra, se registra historial (ciclo de vida auditable):** el frontend nunca ejecuta `DELETE` sobre unidades ni cambia estados destructivamente; las transiciones quedan registradas en `revision`, `inspeccion`, `actualizacion_unidad` y `baja` (evolucionando en Migración `004` hacia el ciclo de 8 estados aprobado por DDBE con inspección presencial y vigencia mensual 30+7 días).
+4. **Identidad en Supabase Auth y flujo híbrido de estudiantes:** `estudiante.id` y `administrador.id` referencian `auth.users.id`; el correo electrónico no se duplica en tablas propias. El estudiante completa su perfil socioeconómico una sola vez en `/cuenta` y al pulsar **"Solicitar Residencia"** desde `/catalogo/:id` se precargan sus datos automáticamente y se crea un Ticket en `Data Residentes` sin exponer jamás los datos del proveedor.
+5. **Seguridad por diseño (RLS) y soportes privados solo-admin:** el catálogo público solo lee unidades activas con cupos disponibles y jamás expone datos personales del proveedor. Los documentos sensibles del proveedor (cédula y titularidad) viven en un bucket estrictamente privado (`soportes-proveedores`) accesible únicamente por `public.es_administrador()` mediante URLs firmadas cortas.
 6. **Cliente Supabase defensivo:** `src/lib/supabase.js` exporta `isSupabaseConfigured` y devuelve `null` si aún no existen variables `.env`, evitando romper el desarrollo de vistas estáticas.
 
 ## 5. Convenciones de código y Git

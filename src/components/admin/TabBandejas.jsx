@@ -113,15 +113,17 @@ export default function TabBandejas({ mensajes, consultas, reportes = [], onRefr
                           Marcar en revisión
                         </button>
                       )}
-                      <button
-                        type="button"
-                        disabled={busy}
-                        onClick={() => cambiarEstado('reporte', r.id, 'cerrado')}
-                        className="inline-flex min-h-9 items-center gap-1 rounded-control bg-unimet-blue px-3 py-1.5 text-xs font-semibold text-white transition-colors hover:bg-unimet-blue-dark disabled:opacity-50"
-                      >
-                        <Check aria-hidden="true" className="size-3.5" />
-                        Cerrar reporte
-                      </button>
+                      {r.estado === 'en_revision' && (
+                        <button
+                          type="button"
+                          disabled={busy}
+                          onClick={() => cambiarEstado('reporte', r.id, 'cerrado')}
+                          className="inline-flex min-h-9 items-center gap-1 rounded-control bg-unimet-blue px-3 py-1.5 text-xs font-semibold text-white transition-colors hover:bg-unimet-blue-dark disabled:opacity-50"
+                        >
+                          <Check aria-hidden="true" className="size-3.5" />
+                          Cerrar reporte
+                        </button>
+                      )}
                     </div>
                   )}
                 </div>

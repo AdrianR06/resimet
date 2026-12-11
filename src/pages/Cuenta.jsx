@@ -83,7 +83,7 @@ export default function Cuenta() {
       supabase
         .from('solicitud_busqueda')
         .select(
-          'id, presupuesto_max, comentarios, estado, creado_en, zona ( id, nombre ), solicitud_zona_preferida ( prioridad, zona ( id, nombre ) ), solicitud_tipo_alojamiento ( tipo_unidad )'
+          'id, presupuesto_max, comentarios, estado, creado_en, zona!zona_id ( id, nombre ), solicitud_zona_preferida ( prioridad, zona ( id, nombre ) ), solicitud_tipo_alojamiento ( tipo_unidad )'
         )
         .eq('estudiante_id', user.id)
         .order('creado_en', { ascending: false }),

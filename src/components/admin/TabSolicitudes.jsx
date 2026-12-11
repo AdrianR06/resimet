@@ -26,30 +26,46 @@ function ordenarDesc(mapa) {
   );
 }
 
-export default function TabSolicitudes({ solicitudes = [] }) {
+function zonasDeSolicitud(s) {
+  const pref = [...(s.solicitud_zona_preferida || [])]
+    .sort((a, b) => a.prioridad - b.prioridad)
+    .map((row) => ({
+      prioridad: row.prioridad,
+      zona: firstOf(row.zona),
+    }))
+    .filter((row) => row.zona);
+  if (pref.length > 0) return pref;
+  const legacy = firstOf(s.zona);
+  return legacy ? [{ prioridad: 1, zona: legacy }] : [];
+}
+
+export default function TabSolicitudes({ solicitudes = [], correosPorEstudiante = {} }) {
   const [filtroEstado, setFiltroEstado] = useState('activa');
   const [filtroZona, setFiltroZona] = useState('');
   const [filtroTipo, setFiltroTipo] = useState('');
 
-  // Zonas disponibles para filtrar (incluye "cualquier zona" como clave propia)
-  const zonasDisponibles = Array.from(
-    new Map(
-      solicitudes
-        .map((s) => firstOf(s.zona))
-        .filter(Boolean)
-        .map((z) => [String(z.id), z.nombre])
-    ).entries()
-  ).sort((a, b) => a[1].localeCompare(b[1], 'es'));
+  // Zonas disponibles para filtrar (incluye múltiples zonas por prioridad)
+  const mapaZonasDisponibles = new Map();
+  for (const s of solicitudes) {
+    for (const item of zonasDeSolicitud(s)) {
+      mapaZonasDisponibles.set(String(item.zona.id), item.zona.nombre);
+    }
+  }
+  const zonasDisponibles = Array.from(mapaZonasDisponibles.entries()).sort((a, b) =>
+    a[1].localeCompare(b[1], 'es')
+  );
 
-  const sinZonaCount = solicitudes.filter((s) => s.zona_id == null && !firstOf(s.zona)).length;
+  const sinZonaCount = solicitudes.filter((s) => zonasDeSolicitud(s).length === 0).length;
 
   // Filtrado (lista + agregación comparten la misma base)
   const filtradas = solicitudes.filter((s) => {
     if (filtroEstado !== 'todas' && s.estado !== filtroEstado) return false;
+    const zonasSol = zonasDeSolicitud(s);
     if (filtroZona === '__sin_zona__') {
-      if (s.zona_id != null || firstOf(s.zona)) return false;
-    } else if (filtroZona && String(s.zona_id) !== filtroZona) {
-      return false;
+      if (zonasSol.length > 0) return false;
+    } else if (filtroZona) {
+      const tieneZona = zonasSol.some((z) => String(z.zona.id) === filtroZona);
+      if (!tieneZona) return false;
     }
     if (filtroTipo) {
       const tipos = (s.solicitud_tipo_alojamiento || []).map((t) => t.tipo_unidad);
@@ -63,11 +79,22 @@ export default function TabSolicitudes({ solicitudes = [] }) {
   const demandaTipoMapa = {};
 
   for (const s of filtradas) {
-    const zona = firstOf(s.zona);
-    const zonaKey = zona ? `z:${zona.id}` : 'z:__ninguna__';
-    const zonaLabel = zona ? zona.nombre : 'Cualquier zona';
-    if (!demandaZonaMapa[zonaKey]) demandaZonaMapa[zonaKey] = { label: zonaLabel, count: 0 };
-    demandaZonaMapa[zonaKey].count += 1;
+    const zonasSol = zonasDeSolicitud(s);
+    if (zonasSol.length === 0) {
+      const zonaKey = 'z:__ninguna__';
+      if (!demandaZonaMapa[zonaKey]) {
+        demandaZonaMapa[zonaKey] = { label: 'Cualquier zona', count: 0 };
+      }
+      demandaZonaMapa[zonaKey].count += 1;
+    } else {
+      for (const item of zonasSol) {
+        const zonaKey = `z:${item.zona.id}`;
+        if (!demandaZonaMapa[zonaKey]) {
+          demandaZonaMapa[zonaKey] = { label: item.zona.nombre, count: 0 };
+        }
+        demandaZonaMapa[zonaKey].count += 1;
+      }
+    }
 
     const tipos = s.solicitud_tipo_alojamiento || [];
     // Una solicitud sin tipos no aporta a "demanda por tipo"
@@ -201,8 +228,9 @@ export default function TabSolicitudes({ solicitudes = [] }) {
       ) : (
         <div className="space-y-3">
           {filtradas.map((s) => {
-            const zona = firstOf(s.zona);
+            const zonasSol = zonasDeSolicitud(s);
             const est = firstOf(s.estudiante);
+            const correoEst = s.estudiante_id ? correosPorEstudiante[s.estudiante_id] : null;
             const tipos = (s.solicitud_tipo_alojamiento || []).map((t) => labelTipo(t.tipo_unidad));
             return (
               <Card key={s.id} as="article" className="border border-line p-5 text-sm">
@@ -223,10 +251,26 @@ export default function TabSolicitudes({ solicitudes = [] }) {
                   </span>
                 </div>
 
-                <p className="mt-2 font-semibold text-ink">
-                  {zona?.nombre || 'Cualquier zona'}
-                  {s.presupuesto_max ? ` · Hasta $${Number(s.presupuesto_max).toFixed(0)}/mes` : ''}
-                </p>
+                <div className="mt-2 flex flex-wrap items-center gap-1.5">
+                  {zonasSol.length > 0 ? (
+                    zonasSol.map((item) => (
+                      <span
+                        key={`${s.id}-${item.zona.id}`}
+                        className="inline-flex items-center gap-1 rounded-full border border-line bg-surface px-2.5 py-0.5 text-xs font-semibold text-ink"
+                      >
+                        <span className="text-unimet-blue">#{item.prioridad}</span>
+                        {item.zona.nombre}
+                      </span>
+                    ))
+                  ) : (
+                    <span className="font-semibold text-ink">Cualquier zona</span>
+                  )}
+                  {s.presupuesto_max && (
+                    <span className="text-sm font-semibold tabular-nums text-unimet-blue">
+                      · Hasta ${Number(s.presupuesto_max).toFixed(0)}/mes
+                    </span>
+                  )}
+                </div>
 
                 {tipos.length > 0 && (
                   <p className="mt-1 text-xs text-ink-muted">Alojamiento: {tipos.join(', ')}</p>
@@ -238,6 +282,17 @@ export default function TabSolicitudes({ solicitudes = [] }) {
                     {est ? `${est.nombres} ${est.apellidos}` : 'Estudiante'}
                   </strong>
                   {est?.carnet ? ` · Carnet ${est.carnet}` : ''}
+                  {correoEst && (
+                    <>
+                      {' · '}
+                      <a
+                        href={`mailto:${correoEst}`}
+                        className="font-semibold text-unimet-blue underline hover:text-unimet-orange-ink"
+                      >
+                        {correoEst}
+                      </a>
+                    </>
+                  )}
                   {est?.rol ? ` · ${est.rol === 'actual' ? 'Actual' : 'Aspirante'}` : ''}
                   {est ? ` · ${est.verificado ? 'Verificado' : 'Pendiente verificación'}` : ''}
                 </p>

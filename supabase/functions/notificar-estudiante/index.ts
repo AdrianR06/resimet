@@ -13,7 +13,7 @@
 //
 // SECRETOS (NUNCA en el repo; configurar con `supabase secrets set`):
 //   RESEND_API_KEY            -> API key de Resend
-//   RESEND_FROM_EMAIL         -> remitente verificado, p. ej. "RESIMET <resimet@tu-dominio.unimet.edu.ve>"
+//   RESEND_FROM_EMAIL         -> remitente verificado, p. ej. "RESIMET <residenciasestudiantiles@unimet.edu.ve>"
 //   NOTIFICAR_WEBHOOK_SECRET  -> (OBLIGATORIO) secreto compartido para autenticar el webhook (fail-closed)
 //   SUPABASE_URL              -> URL del proyecto Supabase (inyectado automáticamente por Supabase)
 //   SUPABASE_SERVICE_ROLE_KEY -> service role key (inyectado automáticamente; NUNCA en frontend)
@@ -149,17 +149,17 @@ function construirMensaje(e: EventoNotificable): { subject: string; text: string
   const cuentaUrl = `${obtenerAppUrl()}/cuenta`;
 
   if (e.evento === 'consulta_respondida') {
-    const subject = 'RESIMET · Tu consulta fue atendida por la DDBE';
+    const subject = 'RESIMET · Tu consulta fue atendida';
     const text =
       'Hola,\n\n' +
-      'El equipo de la DDBE (Universidad Metropolitana) marcó tu consulta como respondida.\n' +
+      'El equipo de RESIMET (Universidad Metropolitana) marcó tu consulta como respondida.\n' +
       `Entra a tu cuenta en RESIMET para revisar su estado en "Mis consultas": ${cuentaUrl}\n\n` +
-      'Este es un mensaje automático; no respondas a este correo.\n';
+      'Si necesitas seguimiento adicional, escríbenos a residenciasestudiantiles@unimet.edu.ve.\n';
     const html =
       `<p>Hola,</p>` +
-      `<p>El equipo de la <strong>DDBE</strong> (Universidad Metropolitana) marcó tu consulta como respondida.</p>` +
+      `<p>El equipo de <strong>RESIMET</strong> (Universidad Metropolitana) marcó tu consulta como respondida.</p>` +
       `<p>Entra a tu cuenta en <a href="${cuentaUrl}"><strong>RESIMET</strong></a> para revisar su estado en <em>Mis consultas</em>.</p>` +
-      `<p style="color:#666;font-size:12px">Mensaje automático; no respondas a este correo.</p>`;
+      `<p style="color:#666;font-size:12px">Si necesitas seguimiento adicional, escríbenos a residenciasestudiantiles@unimet.edu.ve.</p>`;
     return { subject, text, html };
   }
 

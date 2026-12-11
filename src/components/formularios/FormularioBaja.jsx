@@ -1,6 +1,7 @@
 import { useState } from 'react';
 import { Link } from 'react-router-dom';
 import { CircleCheck, Trash2 } from 'lucide-react';
+import AyudaCampo from '../ui/AyudaCampo';
 import Button from '../ui/Button';
 import { isSupabaseConfigured, supabase } from '../../lib/supabase';
 
@@ -156,6 +157,11 @@ export default function FormularioBaja() {
           <div>
             <label htmlFor="baja-codigo" className="mb-1.5 block text-sm font-semibold text-ink">
               Código de la unidad *
+              <AyudaCampo
+                titulo="Código de unidad"
+                ejemplos={['RES-001', 'RES-007']}
+                nota="Es el código que te entregó RESIMET al postular tu residencia."
+              />
             </label>
             <input
               id="baja-codigo"

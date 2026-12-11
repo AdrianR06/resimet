@@ -1,0 +1,32 @@
+name: Vigencia mensual de residencias (30d + 5d)
+
+on:
+  schedule:
+    # Todos los días a las 12:00 UTC (8:00 AM hora de Caracas)
+    - cron: '0 12 * * *'
+  workflow_dispatch:
+
+jobs:
+  vigencia:
+    runs-on: ubuntu-latest
+    steps:
+      - name: Ejecutar Edge Function vigencia-mensual
+        env:
+          SUPABASE_URL: ${{ secrets.SUPABASE_URL }}
+          VIGENCIA_CRON_SECRET: ${{ secrets.VIGENCIA_CRON_SECRET }}
+        run: |
+          if [ -z "$SUPABASE_URL" ] || [ -z "$VIGENCIA_CRON_SECRET" ]; then
+            echo "Secrets SUPABASE_URL o VIGENCIA_CRON_SECRET aún no configurados en GitHub Actions. Omitiendo ejecución."
+            exit 0
+          fi
+
+          http_code=$(curl -sS -o /tmp/vigencia_out.json -w "%{http_code}" \
+            -X POST "${SUPABASE_URL}/functions/v1/vigencia-mensual" \
+            -H "x-cron-secret: ${VIGENCIA_CRON_SECRET}" \
+            -H "Content-Type: application/json" \
+            -d '{}')
+
+          echo "HTTP status: $http_code"
+          cat /tmp/vigencia_out.json
+          echo ""
+          test "$http_code" -eq 200

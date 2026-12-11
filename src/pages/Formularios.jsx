@@ -1,4 +1,4 @@
-import { useEffect, useRef, useState } from 'react';
+import { useEffect, useState } from 'react';
 import { useSearchParams } from 'react-router-dom';
 import {
   ArrowLeft,
@@ -7,6 +7,7 @@ import {
   Check,
   CircleCheck,
   FileMinus2,
+  RefreshCw,
   Send,
 } from 'lucide-react';
 import { isSupabaseConfigured, supabase } from '../lib/supabase';
@@ -22,12 +23,13 @@ import {
 import Button from '../components/ui/Button';
 import Card from '../components/ui/Card';
 import SectionTitle from '../components/ui/SectionTitle';
+import PasoTerminos from '../components/formularios/PasoTerminos';
 import PasoProveedor from '../components/formularios/PasoProveedor';
 import PasoInmueble from '../components/formularios/PasoInmueble';
 import PasoUnidades from '../components/formularios/PasoUnidades';
 import PasoResumen from '../components/formularios/PasoResumen';
 import FormularioBaja from '../components/formularios/FormularioBaja';
-import { desplazarA } from '../lib/desplazar';
+import FormularioActualizarResidencia from '../components/formularios/FormularioActualizarResidencia';
 
 const PASOS = [
   { id: 1, label: 'Proveedor' },
@@ -38,8 +40,10 @@ const PASOS = [
 
 export default function Formularios() {
   const [searchParams, setSearchParams] = useSearchParams();
-  const modo = searchParams.get('tab') === 'baja' ? 'baja' : 'postular';
+  const tabParam = searchParams.get('tab');
+  const modo = tabParam === 'baja' ? 'baja' : tabParam === 'actualizar' ? 'actualizar' : 'postular';
 
+  const [tycAceptados, setTycAceptados] = useState(false);
   const [paso, setPaso] = useState(1);
   const [catalogos, setCatalogos] = useState({
     zonas: [],
@@ -62,21 +66,6 @@ export default function Formularios() {
   const [progresoEnvio, setProgresoEnvio] = useState('');
   const [errorEnvio, setErrorEnvio] = useState('');
   const [resultado, setResultado] = useState(null);
-
-  // Al cambiar de paso o al enviar, la vista sube al inicio del paso o al mensaje con el código.
-  const anclaPasos = useRef(null);
-  const anclaExito = useRef(null);
-  const primerPaso = useRef(true);
-  useEffect(() => {
-    if (primerPaso.current) {
-      primerPaso.current = false;
-      return;
-    }
-    desplazarA(anclaPasos.current);
-  }, [paso]);
-  useEffect(() => {
-    if (resultado) desplazarA(anclaExito.current);
-  }, [resultado]);
 
   useEffect(() => {
     if (!isSupabaseConfigured || !supabase) return undefined;
@@ -161,27 +150,36 @@ export default function Formularios() {
     setErrorEnvio('');
 
     try {
-      // 1. Subir foto opcional del proveedor (bucket privado fotos-proveedores)
-      let fotoProveedorPath = null;
-      if (
-        proveedor.tipo_proveedor === 'N' &&
-        proveedor.foto_consentimiento &&
-        proveedor.foto_archivo
-      ) {
-        setProgresoEnvio('Comprimiendo y subiendo foto del proveedor…');
-        const { blob, contentType, extension } = await compressImageFile(proveedor.foto_archivo, {
-          maxDimension: 600,
-          quality: 0.82,
-        });
-        const objectPath = `proveedores/${crypto.randomUUID()}.${extension}`;
+      // 1. Subir documento de identidad obligatorio al bucket estrictamente privado solo-admin
+      let documentoIdentidadPath = null;
+      if (proveedor.documento_identidad_archivo) {
+        const archivoDoc = proveedor.documento_identidad_archivo;
+        const esPdf = archivoDoc.type === 'application/pdf';
+        setProgresoEnvio('Subiendo documento de identidad de forma privada…');
+
+        let payloadArchivo = archivoDoc;
+        let contentType = archivoDoc.type || 'application/pdf';
+        let extension = esPdf ? 'pdf' : 'webp';
+
+        if (!esPdf) {
+          const comprimido = await compressImageFile(archivoDoc, {
+            maxDimension: 1200,
+            quality: 0.85,
+          });
+          payloadArchivo = comprimido.blob;
+          contentType = comprimido.contentType;
+          extension = comprimido.extension;
+        }
+
+        const objectPath = `identidad/${crypto.randomUUID()}.${extension}`;
         const { error: uploadErr } = await supabase.storage
-          .from('fotos-proveedores')
-          .upload(objectPath, blob, { contentType, upsert: false });
+          .from('documentos-proveedores')
+          .upload(objectPath, payloadArchivo, { contentType, upsert: false });
 
         if (uploadErr) {
-          throw new Error(`No se pudo subir la foto del proveedor: ${uploadErr.message}`);
+          throw new Error(`No se pudo subir el documento de identidad: ${uploadErr.message}`);
         }
-        fotoProveedorPath = objectPath;
+        documentoIdentidadPath = objectPath;
       }
 
       // 2. Comprimir y subir las fotos de cada unidad al bucket público imagenes-unidades
@@ -242,7 +240,7 @@ export default function Formularios() {
       }
 
       // 3. Guardar todo en una sola transacción mediante la función RPC postular_residencia
-      setProgresoEnvio('Registrando postulación en la base de datos…');
+      setProgresoEnvio('Registrando postulación en RESIMET…');
       const docLimpio = proveedor.documento.replace(/[.\-\s]/g, '');
 
       const p_payload = {
@@ -253,13 +251,13 @@ export default function Formularios() {
           correo: proveedor.correo.trim().toLowerCase(),
           telefono_movil: proveedor.telefono_movil.trim(),
           telefono_local: proveedor.telefono_local.trim(),
+          tyc_aceptado: tycAceptados,
+          documento_identidad_path: documentoIdentidadPath,
           ...(proveedor.tipo_proveedor === 'N'
             ? {
                 nombres: proveedor.nombres.trim(),
                 apellidos: proveedor.apellidos.trim(),
                 nacionalidad: proveedor.nacionalidad,
-                foto_path: fotoProveedorPath,
-                foto_consentimiento: proveedor.foto_consentimiento,
               }
             : {
                 razon_social: proveedor.razon_social.trim(),
@@ -275,6 +273,7 @@ export default function Formularios() {
           rol_responsable: inmueble.rol_responsable,
           politicas_convivencia: inmueble.politicas_convivencia.trim(),
           problemas_servicios: inmueble.problemas_servicios.trim(),
+          otras_formas_pago: (inmueble.otras_formas_pago || '').trim(),
           servicio_ids: inmueble.servicio_ids,
           forma_pago_ids: inmueble.forma_pago_ids,
         },
@@ -296,7 +295,9 @@ export default function Formularios() {
   }
 
   function handleNuevaPostulacion() {
-    if (proveedor.foto_preview) URL.revokeObjectURL(proveedor.foto_preview);
+    if (proveedor.documento_identidad_preview) {
+      URL.revokeObjectURL(proveedor.documento_identidad_preview);
+    }
     unidades.forEach((u) => u.fotos.forEach((f) => URL.revokeObjectURL(f.preview)));
     setProveedor(ESTADO_INICIAL_PROVEEDOR);
     setInmueble(ESTADO_INICIAL_INMUEBLE);
@@ -305,6 +306,7 @@ export default function Formularios() {
     setErroresInmueble({});
     setErroresUnidades({});
     setResultado(null);
+    setTycAceptados(false);
     setPaso(1);
   }
 
@@ -312,26 +314,25 @@ export default function Formularios() {
     const codigos = Array.isArray(resultado.codigos) ? resultado.codigos : [];
     return (
       <Card
-        ref={anclaExito}
         as="section"
         role="status"
-        className="entrada mx-auto max-w-2xl scroll-mt-24 border border-emerald-200 p-6 sm:p-8"
+        className="entrada mx-auto max-w-2xl border border-emerald-200 p-6 sm:p-8"
       >
         <div className="flex items-center gap-2 text-emerald-700">
           <CircleCheck aria-hidden="true" strokeWidth={1.75} className="size-6 shrink-0" />
-          <span className="text-sm font-semibold">Postulación recibida</span>
+          <span className="text-label uppercase">Postulación recibida</span>
         </div>
         <h1 className="mt-3 text-h2 text-unimet-blue">
           Gracias por postular tu residencia en RESIMET
         </h1>
         <p className="mt-2 text-sm text-ink-muted">
           Tu información quedó registrada en estado <strong>pendiente de revisión</strong>. El
-          equipo de la DDBE verificará los datos antes de publicarla en el catálogo.
+          equipo de RESIMET verificará los datos antes de publicarla en el catálogo.
         </p>
 
         {codigos.length > 0 && (
           <div className="mt-5 rounded-control border border-unimet-orange-100 bg-unimet-orange-50/70 p-4">
-            <p className="text-sm font-semibold text-unimet-orange-ink">
+            <p className="text-label uppercase text-unimet-orange-ink">
               Guarda {codigos.length === 1 ? 'tu código de unidad' : 'tus códigos de unidad'}
             </p>
             <div className="mt-2.5 flex flex-wrap gap-2">
@@ -345,8 +346,8 @@ export default function Formularios() {
               ))}
             </div>
             <p className="mt-2.5 text-xs text-ink-muted">
-              Necesitarás este código junto con tu documento y correo si más adelante deseas dar de
-              baja la unidad al alquilarla.
+              Necesitarás este código junto con tu cédula o RIF para confirmar vigencia cada mes,
+              actualizar datos o dar de baja la unidad cuando la alquiles.
             </p>
           </div>
         )}
@@ -366,6 +367,8 @@ export default function Formularios() {
   function cambiarModo(nuevoModo) {
     if (nuevoModo === 'baja') {
       setSearchParams({ tab: 'baja' });
+    } else if (nuevoModo === 'actualizar') {
+      setSearchParams({ tab: 'actualizar' });
     } else {
       setSearchParams({});
     }
@@ -376,8 +379,9 @@ export default function Formularios() {
       <header className="entrada space-y-5">
         <SectionTitle
           as="h1"
-          title="Formularios para proveedores"
-          description="Postula nuevos alojamientos para revisión de la DDBE o reporta la baja de una unidad ya publicada. No necesitas crear una cuenta."
+          eyebrow="Proveedores · Sin necesidad de crear cuenta"
+          title="Quiero ser proveedor"
+          description="Postula nuevos alojamientos para revisión de RESIMET, confirma la vigencia mensual o actualiza tus datos, o reporta la baja de una unidad ya publicada."
         />
 
         <nav
@@ -395,7 +399,20 @@ export default function Formularios() {
             }`}
           >
             <Building2 aria-hidden="true" strokeWidth={1.75} className="size-4 shrink-0" />
-            Postular una residencia
+            Postular residencia
+          </button>
+          <button
+            type="button"
+            onClick={() => cambiarModo('actualizar')}
+            aria-current={modo === 'actualizar' ? 'page' : undefined}
+            className={`inline-flex min-h-11 items-center gap-2 rounded-control px-4 py-2 text-sm font-semibold transition-colors ${
+              modo === 'actualizar'
+                ? 'bg-unimet-blue text-white'
+                : 'text-ink hover:bg-surface hover:text-unimet-blue'
+            }`}
+          >
+            <RefreshCw aria-hidden="true" strokeWidth={1.75} className="size-4 shrink-0" />
+            Actualizar / Confirmar vigencia
           </button>
           <button
             type="button"
@@ -428,6 +445,10 @@ export default function Formularios() {
         <div className="entrada">
           <FormularioBaja />
         </div>
+      ) : modo === 'actualizar' ? (
+        <FormularioActualizarResidencia catalogos={catalogos} />
+      ) : !tycAceptados ? (
+        <PasoTerminos onAceptar={() => setTycAceptados(true)} />
       ) : (
         <>
           {errorCatalogos && (
@@ -440,7 +461,7 @@ export default function Formularios() {
           )}
 
           {/* Barra de progreso del asistente */}
-          <nav ref={anclaPasos} aria-label="Pasos de la postulación" className="scroll-mt-24">
+          <nav aria-label="Pasos de la postulación">
             <ol className="grid grid-cols-2 gap-2.5 sm:grid-cols-4">
               {PASOS.map((item) => {
                 const activo = item.id === paso;

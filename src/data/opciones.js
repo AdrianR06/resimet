@@ -25,8 +25,13 @@ export const SEXO_ACEPTADO = [
   { valor: 'indistinto', etiqueta: 'Mujeres y hombres' },
 ];
 
+export const OPCIONES_BANO = [
+  { valor: 'privado', etiqueta: 'Baño privado' },
+  { valor: 'compartido', etiqueta: 'Baño compartido' },
+];
+
 /** Topes de precio mensual en dólares para el filtro "Precio máximo". */
-export const PRECIOS_MAXIMOS = [150, 200, 250, 300, 400, 500];
+export const PRECIOS_MAXIMOS = [150, 200, 250, 300, 400, 500, 650, 800];
 
 /** "Terrazas del Ávila" → "terrazas-del-avila" (para URLs legibles). */
 export function slugZona(nombre) {

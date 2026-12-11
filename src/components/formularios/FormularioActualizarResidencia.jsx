@@ -29,7 +29,7 @@ function diasRestantesGracia(avisoIso) {
   if (!avisoIso) return null;
   const enviado = new Date(avisoIso);
   if (Number.isNaN(enviado.getTime())) return null;
-  const vence = new Date(enviado.getTime() + 5 * 24 * 60 * 60 * 1000);
+  const vence = new Date(enviado.getTime() + 7 * 24 * 60 * 60 * 1000);
   const diffDias = Math.ceil((vence.getTime() - Date.now()) / (24 * 60 * 60 * 1000));
   return Math.max(0, diffDias);
 }
@@ -39,6 +39,7 @@ export default function FormularioActualizarResidencia({ catalogos }) {
     codigo: '',
     tipo_documento: 'V',
     documento: '',
+    correo: '',
   });
   const [buscando, setBuscando] = useState(false);
   const [errorBusqueda, setErrorBusqueda] = useState('');
@@ -58,6 +59,7 @@ export default function FormularioActualizarResidencia({ catalogos }) {
 
     const codigoLimpio = cred.codigo.trim().toUpperCase();
     const docLimpio = cred.documento.replace(/[.\-\s]/g, '');
+    const correoLimpio = cred.correo.trim().toLowerCase();
 
     if (!/^RES-\d{3,}$/.test(codigoLimpio)) {
       setErrorBusqueda('Ingresa un código de residencia válido (ej. RES-007).');
@@ -65,6 +67,10 @@ export default function FormularioActualizarResidencia({ catalogos }) {
     }
     if (!/^\d{6,10}$/.test(docLimpio)) {
       setErrorBusqueda('Ingresa tu número de cédula o RIF sin puntos ni guiones.');
+      return;
+    }
+    if (!/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(correoLimpio)) {
+      setErrorBusqueda('Ingresa el correo electrónico con el que registraste la residencia.');
       return;
     }
     if (!supabase) {
@@ -77,13 +83,14 @@ export default function FormularioActualizarResidencia({ catalogos }) {
       p_codigo: codigoLimpio,
       p_tipo_documento: cred.tipo_documento,
       p_documento: docLimpio,
+      p_correo: correoLimpio,
     });
     setBuscando(false);
 
     if (error || !data) {
       setErrorBusqueda(
         error?.message ||
-          'No encontramos una residencia que coincida con ese código y número de documento.'
+          'No encontramos una residencia que coincida con ese código, documento y correo.'
       );
       return;
     }
@@ -141,6 +148,7 @@ export default function FormularioActualizarResidencia({ catalogos }) {
       p_codigo: residencia.codigo,
       p_tipo_documento: cred.tipo_documento,
       p_documento: cred.documento.replace(/[.\-\s]/g, ''),
+      p_correo: cred.correo.trim().toLowerCase(),
     });
 
     setProcesando(false);
@@ -185,6 +193,7 @@ export default function FormularioActualizarResidencia({ catalogos }) {
       p_codigo: residencia.codigo,
       p_tipo_documento: cred.tipo_documento,
       p_documento: cred.documento.replace(/[.\-\s]/g, ''),
+      p_correo: cred.correo.trim().toLowerCase(),
       p_cambios: {
         ...formEdit,
         precio_mensual: precio,
@@ -225,14 +234,15 @@ export default function FormularioActualizarResidencia({ catalogos }) {
         <h2 className="text-h3 text-unimet-blue">Actualizar residencia o confirmar vigencia</h2>
         <p className="mt-1.5 text-sm text-ink-muted">
           Sin necesidad de crear cuenta ni contraseña. Verifica tu identidad con el{' '}
-          <strong>código de tu residencia</strong> y tu <strong>cédula o RIF</strong> para revisar
-          todos los datos publicados, confirmar vigencia en 1 clic o solicitar una actualización.
+          <strong>código de tu residencia</strong>, tu <strong>cédula o RIF</strong> y el{' '}
+          <strong>correo registrado</strong> para revisar tus datos publicados, confirmar vigencia
+          en 1 clic o solicitar una actualización.
         </p>
       </div>
 
       {/* Paso 1: Verificación sin iniciar sesión */}
       <form onSubmit={buscarResidencia} className="mt-5 space-y-4" noValidate>
-        <div className="grid gap-4 sm:grid-cols-3">
+        <div className="grid gap-4 sm:grid-cols-2 lg:grid-cols-4">
           <div>
             <label htmlFor="act-codigo" className="mb-1.5 block text-sm font-semibold text-ink">
               Código de residencia *
@@ -287,6 +297,25 @@ export default function FormularioActualizarResidencia({ catalogos }) {
               className={CAMPO}
             />
           </div>
+
+          <div>
+            <label htmlFor="act-correo" className="mb-1.5 block text-sm font-semibold text-ink">
+              Correo registrado *
+              <AyudaCampo
+                titulo="Correo electrónico registrado"
+                ejemplos={['propietario@gmail.com']}
+                nota="Debe coincidir con el correo que indicaste al postular tu residencia."
+              />
+            </label>
+            <input
+              id="act-correo"
+              type="email"
+              placeholder="correo@ejemplo.com"
+              value={cred.correo}
+              onChange={(e) => setCred((prev) => ({ ...prev, correo: e.target.value }))}
+              className={CAMPO}
+            />
+          </div>
         </div>
 
         {errorBusqueda && (
@@ -325,8 +354,9 @@ export default function FormularioActualizarResidencia({ catalogos }) {
                   Confirmación mensual pendiente ({diasGracia} día(s) restantes)
                 </p>
                 <p className="mt-0.5 text-xs text-ink-muted">
-                  Si no confirmas vigencia o actualizas tus datos en los 5 días posteriores al aviso
-                  mensual, la residencia se dará de baja automáticamente del catálogo.
+                  Si no confirmas vigencia o actualizas tus datos en los 7 días calendario
+                  posteriores al aviso mensual, la residencia se dará de baja automáticamente del
+                  catálogo.
                 </p>
               </div>
             </div>

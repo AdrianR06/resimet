@@ -376,6 +376,9 @@ export default function Admin() {
             <TabPostulaciones
               unidades={unidades}
               actualizacionesPendientes={actualizacionesPendientes}
+              serviciosCatalogo={servicios}
+              comodidadesCatalogo={comodidades}
+              formasPagoCatalogo={formasPago}
               adminId={user.id}
               onRefrescar={cargarPanel}
             />

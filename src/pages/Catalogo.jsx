@@ -3,7 +3,7 @@ import { useSearchParams } from 'react-router-dom';
 import { ChevronDown, RotateCcw, SearchX } from 'lucide-react';
 import Button from '../components/ui/Button';
 import ResidenceCard from '../components/ui/ResidenceCard';
-import { PRECIOS_MAXIMOS, SEXO_ACEPTADO, TIPOS_UNIDAD } from '../data/opciones';
+import { OPCIONES_BANO, PRECIOS_MAXIMOS, SEXO_ACEPTADO, TIPOS_UNIDAD } from '../data/opciones';
 import { listarUnidades, ORDENES } from '../lib/catalogo';
 import { isSupabaseConfigured } from '../lib/supabase';
 import { useZonas } from '../lib/useZonas';
@@ -75,11 +75,12 @@ export default function Catalogo() {
     ? valido(zonas, searchParams.get('zona'))
     : searchParams.get('zona') || '';
   const tipo = valido(TIPOS_UNIDAD, searchParams.get('tipo'));
+  const bano = valido(OPCIONES_BANO, searchParams.get('bano'));
   const sexo = valido(SEXO_ACEPTADO, searchParams.get('sexo'));
   const precioCrudo = Number(searchParams.get('precioMax'));
   const precioMax = Number.isFinite(precioCrudo) && precioCrudo > 0 ? String(precioCrudo) : '';
   const zonaId = zonas.find((z) => z.valor === zona)?.id ?? null;
-  const hayFiltros = Boolean(zona || tipo || sexo || precioMax);
+  const hayFiltros = Boolean(zona || tipo || bano || sexo || precioMax);
   const orden = valido(ORDENES, searchParams.get('orden')) || 'recientes';
 
   // Si la URL trae un precio que no está en la lista (p. ej. 350), se agrega como opción.
@@ -103,6 +104,7 @@ export default function Catalogo() {
     listarUnidades({
       zonaId,
       tipo: tipo || undefined,
+      bano: bano || undefined,
       sexo: sexo || undefined,
       precioMax: precioMax ? Number(precioMax) : undefined,
       orden,
@@ -113,7 +115,7 @@ export default function Catalogo() {
     return () => {
       activo = false;
     };
-  }, [zonaId, tipo, sexo, precioMax, orden, esperandoZona, intento]);
+  }, [zonaId, tipo, bano, sexo, precioMax, orden, esperandoZona, intento]);
 
   function cambiar(clave) {
     return (event) => {
@@ -212,7 +214,7 @@ export default function Catalogo() {
         role="search"
         aria-label="Filtrar residencias"
         onSubmit={(e) => e.preventDefault()}
-        className="mt-6 grid grid-cols-2 gap-3 rounded-card bg-surface p-4 sm:p-5 lg:grid-cols-4 lg:gap-4"
+        className="mt-6 grid grid-cols-2 gap-3 rounded-card bg-surface p-4 sm:p-5 lg:grid-cols-5 lg:gap-4"
       >
         <Filtro id="filtro-zona" label="Zona" value={zona} onChange={cambiar('zona')}>
           <option value="">Todas las zonas</option>
@@ -228,6 +230,15 @@ export default function Catalogo() {
           {TIPOS_UNIDAD.map((t) => (
             <option key={t.valor} value={t.valor}>
               {t.etiqueta}
+            </option>
+          ))}
+        </Filtro>
+
+        <Filtro id="filtro-bano" label="Baño" value={bano} onChange={cambiar('bano')}>
+          <option value="">Cualquiera</option>
+          {OPCIONES_BANO.map((b) => (
+            <option key={b.valor} value={b.valor}>
+              {b.etiqueta}
             </option>
           ))}
         </Filtro>

@@ -121,8 +121,11 @@ export default function PasoUnidades({ unidades, catalogos, erroresPorUnidad, on
                   <span>Título de la publicación *</span>
                   <AyudaCampo
                     titulo="Título de la publicación"
-                    ejemplo="Ej.: Habitación luminosa con baño privado en Terrazas del Ávila"
-                    descripcion="Resume el tipo de espacio, un atributo clave y la zona. Evita usar todo en mayúsculas."
+                    ejemplos={[
+                      'Habitación luminosa con baño privado en Terrazas del Ávila',
+                      'Anexo independiente amoblado cerca del Metro Los Dos Caminos',
+                    ]}
+                    nota="Resume el tipo de espacio, un atributo clave y la zona. Evita usar todo en mayúsculas."
                   />
                 </label>
                 <input
@@ -186,8 +189,8 @@ export default function PasoUnidades({ unidades, catalogos, erroresPorUnidad, on
                   <span>Canon mensual (USD) *</span>
                   <AyudaCampo
                     titulo="Canon mensual en USD"
-                    ejemplo="Ej.: 280 o 350"
-                    descripcion="Escribe solo el monto numérico mensual en dólares estadounidenses, sin símbolos."
+                    ejemplos={['280', '350']}
+                    nota="Escribe solo el monto numérico mensual en dólares estadounidenses, sin símbolos ni comas."
                   />
                 </label>
                 <input
@@ -434,7 +437,7 @@ export default function PasoUnidades({ unidades, catalogos, erroresPorUnidad, on
                             aria-hidden="true"
                             className={`size-3 ${foto.es_portada ? 'fill-unimet-orange text-unimet-orange' : ''}`}
                           />
-                          {foto.es_portada ? 'Portada' : 'Portada'}
+                          {foto.es_portada ? 'Portada' : 'Usar de portada'}
                         </button>
                         <button
                           type="button"

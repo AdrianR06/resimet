@@ -74,6 +74,9 @@ const CAMPOS_DIF = [
 export default function TabPostulaciones({
   unidades,
   actualizacionesPendientes = [],
+  serviciosCatalogo = [],
+  comodidadesCatalogo = [],
+  formasPagoCatalogo = [],
   adminId,
   onRefrescar,
 }) {
@@ -230,6 +233,55 @@ export default function TabPostulaciones({
               return { label: c.label, actual: valActual, propuesto: valProp };
             }).filter((item) => item.actual !== item.propuesto);
 
+            const unidadCompleta = unidades.find((item) => item.id === act.unidad_id);
+            const inmActual = firstOf(unidadCompleta?.inmueble);
+            const mapNombres = (ids, catalogo) => {
+              if (!Array.isArray(ids)) return [];
+              const mapa = new Map(catalogo.map((x) => [Number(x.id), x.nombre]));
+              return ids
+                .map((id) => mapa.get(Number(id)))
+                .filter(Boolean)
+                .sort((a, b) => a.localeCompare(b, 'es'));
+            };
+
+            const listasDiff = [
+              {
+                label: 'Servicios del inmueble',
+                actual: (inmActual?.inmueble_servicio || [])
+                  .map((x) => firstOf(x.servicio)?.nombre)
+                  .filter(Boolean)
+                  .sort((a, b) => a.localeCompare(b, 'es'))
+                  .join(', '),
+                propuesto: mapNombres(prop.servicio_ids, serviciosCatalogo).join(', '),
+              },
+              {
+                label: 'Comodidades de la unidad',
+                actual: (unidadCompleta?.unidad_comodidad || [])
+                  .map((x) => firstOf(x.comodidad)?.nombre)
+                  .filter(Boolean)
+                  .sort((a, b) => a.localeCompare(b, 'es'))
+                  .join(', '),
+                propuesto: mapNombres(prop.comodidad_ids, comodidadesCatalogo).join(', '),
+              },
+              {
+                label: 'Formas de pago',
+                actual: (inmActual?.inmueble_forma_pago || [])
+                  .map((x) => firstOf(x.forma_pago)?.nombre)
+                  .filter(Boolean)
+                  .sort((a, b) => a.localeCompare(b, 'es'))
+                  .join(', '),
+                propuesto: mapNombres(prop.forma_pago_ids, formasPagoCatalogo).join(', '),
+              },
+            ]
+              .map((l) => ({
+                label: l.label,
+                actual: l.actual || '—',
+                propuesto: l.propuesto || '—',
+              }))
+              .filter((l) => l.actual !== l.propuesto);
+
+            const todosLosCambios = [...cambios, ...listasDiff];
+
             return (
               <Card
                 key={act.id}
@@ -318,7 +370,7 @@ export default function TabPostulaciones({
                   </div>
                 )}
 
-                {cambios.length > 0 ? (
+                {todosLosCambios.length > 0 ? (
                   <div className="overflow-x-auto rounded-control border border-line">
                     <table className="w-full text-left text-xs">
                       <thead className="bg-surface text-ink-subtle">
@@ -331,7 +383,7 @@ export default function TabPostulaciones({
                         </tr>
                       </thead>
                       <tbody className="divide-y divide-line">
-                        {cambios.map((item) => (
+                        {todosLosCambios.map((item) => (
                           <tr key={item.label}>
                             <td className="px-3 py-2 font-medium text-ink">{item.label}</td>
                             <td className="px-3 py-2 text-ink-muted line-through">{item.actual}</td>
@@ -345,7 +397,7 @@ export default function TabPostulaciones({
                   </div>
                 ) : (
                   <p className="text-xs text-ink-muted">
-                    Solo se actualizaron servicios, comodidades o formas de pago.
+                    No se detectaron diferencias respecto a la ficha publicada actualmente.
                   </p>
                 )}
               </Card>
@@ -559,7 +611,7 @@ export default function TabPostulaciones({
                       </div>
                     ) : (
                       <p className="mt-2 text-[11px] font-semibold text-amber-800">
-                        Sin documento de identidad adjunto (registro previo a la actualización).
+                        Sin documento de identidad adjunto.
                       </p>
                     )}
                   </div>

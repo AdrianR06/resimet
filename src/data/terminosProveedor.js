@@ -28,7 +28,7 @@ export const CLAUSULAS_TERMINOS_PROVEEDOR = [
     numero: '4',
     titulo: 'Protocolo de Monitoreo y Baja Automática',
     texto:
-      'Al cumplirse treinta (30) días calendario desde la publicación o última actualización, el Proveedor recibirá una notificación por correo electrónico solicitando la confirmación de vigencia o actualización de sus datos. A partir del envío de dicho recordatorio, el Proveedor dispondrá de un plazo de cinco (5) días calendario para confirmar vigencia o actualizar la residencia; transcurrido dicho plazo sin respuesta, la publicación se dará de baja automáticamente del catálogo visible hasta que regularice su estatus. Adicionalmente, si un inmueble o habitación deja de estar disponible por haberse arrendado, el Proveedor se compromete a reportar la baja en un plazo máximo de setenta y dos (72) horas.',
+      'Al cumplirse treinta (30) días calendario desde la publicación o última actualización, el Proveedor recibirá una notificación por correo electrónico solicitando la confirmación de vigencia o actualización de sus datos. A partir del envío de dicho recordatorio, el Proveedor dispondrá de un plazo de siete (7) días calendario para confirmar vigencia o actualizar la residencia; transcurrido dicho plazo sin respuesta, la publicación se dará de baja automáticamente del catálogo visible hasta que regularice su estatus. Adicionalmente, si un inmueble o habitación deja de estar disponible por haberse arrendado, el Proveedor se compromete a reportar la baja en un plazo máximo de setenta y dos (72) horas.',
   },
   {
     numero: '5',

@@ -1,5 +1,5 @@
 import { useCallback, useEffect, useState } from 'react';
-import { useSearchParams } from 'react-router-dom';
+import { useNavigate, useSearchParams } from 'react-router-dom';
 import {
   BadgeCheck,
   Flag,
@@ -22,9 +22,22 @@ import TabSolicitudes from '../components/cuenta/TabSolicitudes';
 import TabReportes from '../components/cuenta/TabReportes';
 
 const TABS_VALIDAS = ['favoritos', 'consultas', 'solicitudes', 'reportes'];
+const REDIRECT_STORAGE_KEY = 'resimet_post_auth_redirect';
+
+function consumirRutaRetorno() {
+  try {
+    const raw = sessionStorage.getItem(REDIRECT_STORAGE_KEY);
+    if (!raw || !raw.startsWith('/') || raw.startsWith('//')) return null;
+    sessionStorage.removeItem(REDIRECT_STORAGE_KEY);
+    return raw;
+  } catch {
+    return null;
+  }
+}
 
 export default function Cuenta() {
   const { user, isAdmin, loading, signOut } = useAuth();
+  const navigate = useNavigate();
 
   // ?tab=reportes (u otra pestaña) abre esa pestaña; lo usan los enlaces de /recomendaciones.
   const [searchParams] = useSearchParams();
@@ -117,6 +130,15 @@ export default function Cuenta() {
       cargarTodo();
     }
   }, [loading, user, cargarTodo]);
+
+  // Si el usuario venía de una ficha (/catalogo/:id) y ya tiene perfil completo, volver allá.
+  useEffect(() => {
+    if (loading || cargandoDatos || !user || !perfil) return;
+    const destino = consumirRutaRetorno();
+    if (destino) {
+      navigate(destino, { replace: true });
+    }
+  }, [loading, cargandoDatos, user, perfil, navigate]);
 
   if (loading) {
     return (
@@ -217,6 +239,11 @@ export default function Cuenta() {
           programasCatalogo={programasCatalogo}
           onGuardado={() => {
             setEditandoPerfil(false);
+            const destino = consumirRutaRetorno();
+            if (destino) {
+              navigate(destino, { replace: true });
+              return;
+            }
             cargarTodo();
           }}
           onCancelar={perfil ? () => setEditandoPerfil(false) : undefined}

@@ -1,13 +1,13 @@
 // =============================================================================
 // RESIMET — Supabase Edge Function: vigencia-mensual
-// Ciclo mensual automatizado de vigencia (30 días -> aviso; +5 días sin respuesta -> baja)
+// Ciclo mensual automatizado de vigencia (30 días -> aviso; +7 días sin respuesta -> baja)
 //
 // Qué hace:
 //   1) Invoca la RPC `public.procesar_vigencia_mensual()` con SERVICE_ROLE_KEY.
 //   2) Por cada residencia en `avisos_mensuales` (>= 30 días sin confirmar):
 //      envía correo desde RESIMET con enlace a `/formularios?tab=actualizar`
-//      para Confirmar vigencia o Actualizar datos en un plazo máximo de 5 días.
-//   3) Por cada residencia en `bajas_automaticas` (>= 5 días desde el aviso sin respuesta):
+//      para Confirmar vigencia o Actualizar datos en un plazo máximo de 7 días.
+//   3) Por cada residencia en `bajas_automaticas` (>= 7 días desde el aviso sin respuesta):
 //      envía notificación de baja automática informando que puede reactivarla
 //      contactando a residenciasestudiantiles@unimet.edu.ve.
 //
@@ -77,24 +77,24 @@ async function enviarConResend(
 
 function construirCorreoAvisoMensual(u: UnidadAviso, appUrl: string) {
   const enlace = `${appUrl}/formularios?tab=actualizar`;
-  const subject = `RESIMET · Confirma la vigencia de tu residencia ${u.codigo} (tienes 5 días)`;
+  const subject = `RESIMET · Confirma la vigencia de tu residencia ${u.codigo} (tienes 7 días)`;
   const text =
     'Hola,\n\n' +
     `Ha transcurrido un mes desde la última confirmación de tu residencia "${u.titulo}" (código ${u.codigo}) en RESIMET.\n\n` +
-    'Para mantenerla visible en el catálogo de la Universidad Metropolitana, ingresa al siguiente enlace con el código de tu residencia y tu cédula o RIF (no necesitas crear cuenta):\n' +
+    'Para mantenerla visible en el catálogo de la Universidad Metropolitana, ingresa al siguiente enlace con el código de tu residencia, tu cédula/RIF y tu correo registrado (no necesitas crear cuenta):\n' +
     `${enlace}\n\n` +
     'Allí podrás:\n' +
     '1. Confirmar vigencia con 1 clic si todos los datos siguen igual.\n' +
     '2. Actualizar datos (precio, disponibilidad, servicios o condiciones).\n\n' +
-    'IMPORTANTE: Si no confirmas en un plazo de 5 días calendario, la residencia se dará de baja automáticamente del catálogo.\n\n' +
+    'IMPORTANTE: Si no confirmas en un plazo de 7 días calendario, la residencia se dará de baja automáticamente del catálogo.\n\n' +
     'Equipo RESIMET · residenciasestudiantiles@unimet.edu.ve\n';
 
   const html =
     `<p>Hola,</p>` +
     `<p>Ha transcurrido un mes desde la última confirmación de tu residencia <strong>${u.titulo}</strong> (código <code>${u.codigo}</code>) en <strong>RESIMET</strong>.</p>` +
-    `<p>Para mantenerla activa en el catálogo de la Universidad Metropolitana, ingresa con tu código de residencia y cédula/RIF (sin iniciar sesión):</p>` +
+    `<p>Para mantenerla activa en el catálogo de la Universidad Metropolitana, ingresa con tu código de residencia, cédula/RIF y correo registrado (sin iniciar sesión):</p>` +
     `<p><a href="${enlace}" style="display:inline-block;background:#003087;color:#ffffff;padding:10px 16px;border-radius:6px;text-decoration:none;font-weight:bold">Confirmar vigencia o actualizar datos</a></p>` +
-    `<p><strong>Importante:</strong> Dispones de <strong>5 días calendario</strong> a partir de este correo. Si no recibimos confirmación, la publicación saldrá de baja automáticamente.</p>` +
+    `<p><strong>Importante:</strong> Dispones de <strong>7 días calendario</strong> a partir de este correo. Si no recibimos confirmación, la publicación saldrá de baja automáticamente.</p>` +
     `<p style="color:#666;font-size:12px">Equipo RESIMET · Universidad Metropolitana · residenciasestudiantiles@unimet.edu.ve</p>`;
 
   return { subject, text, html };
@@ -104,13 +104,13 @@ function construirCorreoBajaAutomatica(u: UnidadAviso, appUrl: string) {
   const subject = `RESIMET · Tu residencia ${u.codigo} fue retirada por vencimiento de vigencia`;
   const text =
     'Hola,\n\n' +
-    `Tras cumplirse los 5 días posteriores al aviso mensual sin recibir confirmación, tu residencia "${u.titulo}" (código ${u.codigo}) fue retirada automáticamente del catálogo público de RESIMET.\n\n` +
+    `Tras cumplirse los 7 días posteriores al aviso mensual sin recibir confirmación, tu residencia "${u.titulo}" (código ${u.codigo}) fue retirada automáticamente del catálogo público de RESIMET.\n\n` +
     `Si tu alojamiento sigue disponible y deseas reactivarlo, escríbenos a residenciasestudiantiles@unimet.edu.ve o visita ${appUrl}/contacto.\n\n` +
     'Equipo RESIMET · Universidad Metropolitana\n';
 
   const html =
     `<p>Hola,</p>` +
-    `<p>Tras cumplirse los <strong>5 días</strong> posteriores al recordatorio mensual sin recibir confirmación, tu residencia <strong>${u.titulo}</strong> (código <code>${u.codigo}</code>) fue dada de baja automáticamente del catálogo de <strong>RESIMET</strong>.</p>` +
+    `<p>Tras cumplirse los <strong>7 días</strong> posteriores al recordatorio mensual sin recibir confirmación, tu residencia <strong>${u.titulo}</strong> (código <code>${u.codigo}</code>) fue dada de baja automáticamente del catálogo de <strong>RESIMET</strong>.</p>` +
     `<p>Si aún está disponible y deseas reactivarla, escríbenos a <a href="mailto:residenciasestudiantiles@unimet.edu.ve">residenciasestudiantiles@unimet.edu.ve</a> o visita <a href="${appUrl}/contacto">nuestra página de contacto</a>.</p>` +
     `<p style="color:#666;font-size:12px">Equipo RESIMET · Universidad Metropolitana</p>`;
 

@@ -202,7 +202,7 @@ export default function TabUnidades({ unidades, onRefrescar }) {
                       </span>
                       {u.estado === 'aprobada' && u.aviso_vigencia_enviado_en && (
                         <span className="rounded-full bg-amber-100 px-2.5 py-0.5 text-xs font-semibold text-amber-900">
-                          Aviso mensual enviado · 5 días para confirmar
+                          Aviso mensual enviado · 7 días para confirmar
                         </span>
                       )}
                     </div>

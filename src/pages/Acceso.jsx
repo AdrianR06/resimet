@@ -1,9 +1,18 @@
-import { useState } from 'react';
-import { Link } from 'react-router-dom';
+import { useEffect, useState } from 'react';
+import { Link, useSearchParams } from 'react-router-dom';
 import { CircleCheck, LogOut, Mail, ShieldCheck, UserRound } from 'lucide-react';
 import { useAuth } from '../context/useAuth';
 import Button from '../components/ui/Button';
 import Card from '../components/ui/Card';
+
+const REDIRECT_STORAGE_KEY = 'resimet_post_auth_redirect';
+
+function rutaRetornoSegura(raw) {
+  if (!raw || typeof raw !== 'string') return '';
+  const limpia = raw.trim();
+  if (!limpia.startsWith('/') || limpia.startsWith('//')) return '';
+  return limpia;
+}
 
 const CAMPO =
   'mt-1.5 block min-h-11 w-full rounded-control border border-line bg-white px-3.5 py-2.5 text-[0.9375rem] text-ink ' +
@@ -21,10 +30,22 @@ export default function Acceso() {
     signOut,
   } = useAuth();
 
+  const [searchParams] = useSearchParams();
+  const nextPath = rutaRetornoSegura(searchParams.get('next'));
+
   const [email, setEmail] = useState('');
   const [submitting, setSubmitting] = useState(false);
   const [magicLinkSent, setMagicLinkSent] = useState(false);
   const [errorMessage, setErrorMessage] = useState('');
+
+  useEffect(() => {
+    if (!nextPath) return;
+    try {
+      sessionStorage.setItem(REDIRECT_STORAGE_KEY, nextPath);
+    } catch {
+      // Ignorar si el navegador restringe sessionStorage.
+    }
+  }, [nextPath]);
 
   async function handleGoogleLogin() {
     setErrorMessage('');
@@ -80,7 +101,12 @@ export default function Acceso() {
         </p>
 
         <div className="mt-6 flex flex-wrap gap-3">
-          <Button variant="primary" to="/cuenta" icon={UserRound}>
+          {nextPath && (
+            <Button variant="primary" to={nextPath}>
+              Volver a la residencia
+            </Button>
+          )}
+          <Button variant={nextPath ? 'outline' : 'primary'} to="/cuenta" icon={UserRound}>
             Ir a Mi cuenta
           </Button>
           {isAdmin && (

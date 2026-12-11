@@ -1,3 +1,5 @@
+import { ArrowRight, Building2 } from 'lucide-react';
+import { Link } from 'react-router-dom';
 import BuscadorResidencias from '../BuscadorResidencias';
 import { unsplash } from '../../data/demoResidencias';
 
@@ -88,6 +90,24 @@ export default function Hero() {
 
         <div className="mt-6">
           <BuscadorResidencias />
+        </div>
+
+        <div className="mt-4 flex flex-wrap items-center justify-between gap-2 text-sm text-ink-muted">
+          <p className="flex items-center gap-2">
+            <Building2 aria-hidden="true" strokeWidth={1.75} className="size-4 text-unimet-blue" />
+            ¿Tienes una habitación, anexo o apartamento disponible?
+          </p>
+          <Link
+            to="/formularios"
+            className="group inline-flex min-h-10 items-center gap-1.5 font-semibold text-unimet-blue hover:underline"
+          >
+            Quiero ser proveedor / confirmar vigencia
+            <ArrowRight
+              aria-hidden="true"
+              strokeWidth={1.75}
+              className="size-4 transition-transform duration-200 ease-out-soft group-hover:translate-x-0.5"
+            />
+          </Link>
         </div>
       </div>
     </section>

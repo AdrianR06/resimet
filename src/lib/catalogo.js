@@ -14,16 +14,18 @@ import { etiquetaTipo } from '../data/opciones';
 const UUID = /^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$/i;
 
 const COLUMNAS_TARJETA =
-  'id, codigo, titulo, tipo_unidad, sexo_aceptado, precio_mensual, creado_en, ' +
+  'id, codigo, titulo, tipo_unidad, bano_privado, sexo_aceptado, precio_mensual, creado_en, ' +
   'inmueble!inner(zona_id, zona!inner(id, nombre)), ' +
   'imagen(ruta, orden, es_portada)';
 
 const COLUMNAS_FICHA =
   'id, codigo, titulo, descripcion, tipo_unidad, capacidad, bano_privado, sexo_aceptado, ' +
   'precio_mensual, meses_deposito, meses_adelantados, duracion_contrato_meses, disponible_desde, ' +
+  'fecha_ultima_confirmacion, actualizado_en, ' +
   'imagen(ruta, orden, es_portada), ' +
   'unidad_comodidad(comodidad(nombre)), ' +
-  'inmueble!inner(tipo_inmueble, politicas_convivencia, ' +
+  'inmueble!inner(tipo_inmueble, responsable_reside, politicas_convivencia, ' +
+  'problemas_servicios, otras_formas_pago, ' +
   'zona(nombre, parroquia, municipio, estado), ' +
   'inmueble_servicio(servicio(nombre)), ' +
   'inmueble_forma_pago(forma_pago(nombre)))';
@@ -67,6 +69,7 @@ function aTarjeta(fila) {
     codigo: fila.codigo,
     titulo: fila.titulo,
     tipo: etiquetaTipo(fila.tipo_unidad),
+    banoPrivado: typeof fila.bano_privado === 'boolean' ? fila.bano_privado : null,
     zona: fila.inmueble?.zona?.nombre ?? '',
     precio: Number(fila.precio_mensual),
     foto: fotoDesdeRuta(portada?.ruta, `Foto de ${fila.titulo}`),
@@ -82,9 +85,9 @@ export const ORDENES = [
 
 /**
  * Unidades aprobadas para la cuadrícula.
- * filtros: { zonaId, tipo, sexo, precioMax, orden, limite } (todos opcionales).
+ * filtros: { zonaId, tipo, bano, sexo, precioMax, orden, limite } (todos opcionales).
  */
-export async function listarUnidades({ zonaId, tipo, sexo, precioMax, orden, limite } = {}) {
+export async function listarUnidades({ zonaId, tipo, bano, sexo, precioMax, orden, limite } = {}) {
   let consulta = supabase.from('unidad').select(COLUMNAS_TARJETA).eq('estado', 'aprobada');
 
   if (orden === 'precio-asc' || orden === 'precio-desc') {
@@ -95,6 +98,8 @@ export async function listarUnidades({ zonaId, tipo, sexo, precioMax, orden, lim
 
   if (zonaId) consulta = consulta.eq('inmueble.zona_id', zonaId);
   if (tipo) consulta = consulta.eq('tipo_unidad', tipo);
+  if (bano === 'privado') consulta = consulta.eq('bano_privado', true);
+  if (bano === 'compartido') consulta = consulta.eq('bano_privado', false);
   if (sexo) consulta = consulta.eq('sexo_aceptado', sexo);
   if (precioMax) consulta = consulta.lte('precio_mensual', precioMax);
   if (limite) consulta = consulta.limit(limite);
@@ -133,12 +138,17 @@ export async function obtenerUnidad(id) {
     mesesAdelantados: data.meses_adelantados,
     duracionMeses: data.duracion_contrato_meses,
     disponibleDesde: data.disponible_desde,
+    ultimaActualizacion: data.fecha_ultima_confirmacion || data.actualizado_en || null,
     fotos: ordenarFotos(data.imagen).map((img, i) =>
       fotoDesdeRuta(img.ruta, `Foto ${i + 1} de ${data.titulo}`)
     ),
     comodidades: data.unidad_comodidad.map((c) => c.comodidad.nombre),
     servicios: inmueble.inmueble_servicio.map((s) => s.servicio.nombre),
     formasPago: inmueble.inmueble_forma_pago.map((f) => f.forma_pago.nombre),
+    otrasFormasPago: inmueble.otras_formas_pago || null,
+    responsableReside:
+      typeof inmueble.responsable_reside === 'boolean' ? inmueble.responsable_reside : null,
+    problemasServicios: inmueble.problemas_servicios || null,
     convivencia: inmueble.politicas_convivencia,
     zona: inmueble.zona,
   };

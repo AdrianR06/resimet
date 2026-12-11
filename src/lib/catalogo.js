@@ -1,5 +1,6 @@
 import { supabase } from './supabase';
 import { etiquetaTipo } from '../data/opciones';
+import { ESTADOS_VISIBLES_CATALOGO } from '../data/estadosUnidad';
 
 /*
  * Lecturas del catálogo público (solo unidades aprobadas).
@@ -14,14 +15,15 @@ import { etiquetaTipo } from '../data/opciones';
 const UUID = /^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$/i;
 
 const COLUMNAS_TARJETA =
-  'id, codigo, titulo, tipo_unidad, bano_privado, sexo_aceptado, precio_mensual, creado_en, ' +
+  'id, codigo, titulo, tipo_unidad, bano_privado, sexo_aceptado, precio_mensual, ' +
+  'cupos_disponibles, creado_en, ' +
   'inmueble!inner(zona_id, zona!inner(id, nombre)), ' +
   'imagen(ruta, orden, es_portada)';
 
 const COLUMNAS_FICHA =
-  'id, codigo, titulo, descripcion, tipo_unidad, capacidad, bano_privado, sexo_aceptado, ' +
-  'precio_mensual, meses_deposito, meses_adelantados, duracion_contrato_meses, disponible_desde, ' +
-  'fecha_ultima_confirmacion, actualizado_en, ' +
+  'id, codigo, titulo, descripcion, tipo_unidad, capacidad, cupos_disponibles, bano_privado, ' +
+  'sexo_aceptado, precio_mensual, meses_deposito, meses_adelantados, duracion_contrato_meses, ' +
+  'disponible_desde, fecha_ultima_confirmacion, actualizado_en, ' +
   'imagen(ruta, orden, es_portada), ' +
   'unidad_comodidad(comodidad(nombre)), ' +
   'inmueble!inner(tipo_inmueble, responsable_reside, politicas_convivencia, ' +
@@ -70,6 +72,7 @@ function aTarjeta(fila) {
     titulo: fila.titulo,
     tipo: etiquetaTipo(fila.tipo_unidad),
     banoPrivado: typeof fila.bano_privado === 'boolean' ? fila.bano_privado : null,
+    cuposDisponibles: typeof fila.cupos_disponibles === 'number' ? fila.cupos_disponibles : null,
     zona: fila.inmueble?.zona?.nombre ?? '',
     precio: Number(fila.precio_mensual),
     foto: fotoDesdeRuta(portada?.ruta, `Foto de ${fila.titulo}`),
@@ -88,7 +91,11 @@ export const ORDENES = [
  * filtros: { zonaId, tipo, bano, sexo, precioMax, orden, limite } (todos opcionales).
  */
 export async function listarUnidades({ zonaId, tipo, bano, sexo, precioMax, orden, limite } = {}) {
-  let consulta = supabase.from('unidad').select(COLUMNAS_TARJETA).eq('estado', 'aprobada');
+  let consulta = supabase
+    .from('unidad')
+    .select(COLUMNAS_TARJETA)
+    .in('estado', ESTADOS_VISIBLES_CATALOGO)
+    .gt('cupos_disponibles', 0);
 
   if (orden === 'precio-asc' || orden === 'precio-desc') {
     consulta = consulta.order('precio_mensual', { ascending: orden === 'precio-asc' });
@@ -117,7 +124,8 @@ export async function obtenerUnidad(id) {
     .from('unidad')
     .select(COLUMNAS_FICHA)
     .eq('id', id)
-    .eq('estado', 'aprobada')
+    .in('estado', ESTADOS_VISIBLES_CATALOGO)
+    .gt('cupos_disponibles', 0)
     .maybeSingle();
 
   if (error) throw error;
@@ -131,6 +139,7 @@ export async function obtenerUnidad(id) {
     descripcion: data.descripcion,
     tipo: etiquetaTipo(data.tipo_unidad),
     capacidad: data.capacidad,
+    cuposDisponibles: typeof data.cupos_disponibles === 'number' ? data.cupos_disponibles : null,
     banoPrivado: data.bano_privado,
     sexoAceptado: data.sexo_aceptado,
     precio: Number(data.precio_mensual),

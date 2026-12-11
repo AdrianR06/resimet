@@ -25,6 +25,14 @@ export function AuthProvider({ children }) {
         return;
       }
 
+      // Sincroniza correos preautorizados en `administrador_autorizado` y verifica rol activo.
+      const { data: esAdminRpc, error: rpcErr } = await supabase.rpc('sincronizar_acceso_admin');
+      if (!rpcErr) {
+        if (active) setIsAdmin(Boolean(esAdminRpc));
+        return;
+      }
+
+      // Respaldo retrocompatible si aún no se ejecuta la migración 006
       const { data } = await supabase
         .from('administrador')
         .select('id')

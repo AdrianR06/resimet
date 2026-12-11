@@ -13,6 +13,7 @@ import AyudaCampo from '../ui/AyudaCampo';
 import Button from '../ui/Button';
 import Card from '../ui/Card';
 import { CORREO_RESIDENCIAS } from '../../data/ddbe';
+import { metaEstadoUnidad } from '../../data/estadosUnidad';
 import { SEXOS_ACEPTADOS, TIPOS_INMUEBLE, TIPOS_UNIDAD } from '../../lib/postulacionValidation';
 import { isSupabaseConfigured, supabase } from '../../lib/supabase';
 
@@ -159,11 +160,14 @@ export default function FormularioActualizarResidencia({ catalogos }) {
 
     setResidencia((prev) => ({
       ...prev,
+      estado: data?.estado || prev.estado,
       fecha_ultima_confirmacion: data?.fecha_ultima_confirmacion || new Date().toISOString(),
       aviso_vigencia_enviado_en: null,
     }));
     setMensajeExito(
-      `Vigencia confirmada para ${residencia.codigo}. Tu publicación queda renovada por 30 días calendario.`
+      residencia.estado === 'baja'
+        ? `Residencia ${residencia.codigo} reactivada y confirmada por 30 días calendario.`
+        : `Vigencia confirmada para ${residencia.codigo}. Tu publicación queda renovada por 30 días calendario.`
     );
   }
 
@@ -212,6 +216,10 @@ export default function FormularioActualizarResidencia({ catalogos }) {
     setEditando(false);
     setResidencia((prev) => ({
       ...prev,
+      estado:
+        prev.estado === 'aprobada' || prev.estado === 'pendiente_confirmacion'
+          ? 'actualizacion_en_revision'
+          : prev.estado,
       tiene_actualizacion_pendiente: true,
       aviso_vigencia_enviado_en: null,
       fecha_ultima_confirmacion: new Date().toISOString(),
@@ -389,14 +397,19 @@ export default function FormularioActualizarResidencia({ catalogos }) {
                   <span className="rounded bg-white px-2 py-0.5 font-mono text-xs font-bold text-unimet-blue">
                     {residencia.codigo}
                   </span>
-                  <span className="rounded-full bg-unimet-blue-50 px-2.5 py-0.5 text-xs font-semibold capitalize text-unimet-blue">
-                    {residencia.estado}
+                  <span
+                    className={`rounded-full px-2.5 py-0.5 text-xs font-semibold ${
+                      metaEstadoUnidad(residencia.estado).badge
+                    }`}
+                  >
+                    {metaEstadoUnidad(residencia.estado).label}
                   </span>
-                  {residencia.tiene_actualizacion_pendiente && (
-                    <span className="rounded-full bg-unimet-orange-100 px-2.5 py-0.5 text-xs font-semibold text-unimet-orange-ink">
-                      Actualización en revisión
-                    </span>
-                  )}
+                  {residencia.tiene_actualizacion_pendiente &&
+                    residencia.estado !== 'actualizacion_en_revision' && (
+                      <span className="rounded-full bg-unimet-orange-100 px-2.5 py-0.5 text-xs font-semibold text-unimet-orange-ink">
+                        Actualización en revisión
+                      </span>
+                    )}
                 </div>
                 <h3 className="mt-2 text-lg font-bold text-unimet-blue">{residencia.titulo}</h3>
                 <p className="mt-0.5 text-xs text-ink-subtle">
@@ -413,17 +426,38 @@ export default function FormularioActualizarResidencia({ catalogos }) {
                   variant="primary"
                   size="sm"
                   icon={RefreshCw}
-                  disabled={procesando || residencia.estado !== 'aprobada'}
+                  disabled={
+                    procesando ||
+                    ![
+                      'aprobada',
+                      'pendiente_confirmacion',
+                      'baja',
+                      'actualizacion_en_revision',
+                    ].includes(residencia.estado)
+                  }
                   onClick={handleConfirmarVigencia}
                 >
-                  {procesando ? 'Procesando…' : 'Confirmar vigencia'}
+                  {procesando
+                    ? 'Procesando…'
+                    : residencia.estado === 'baja'
+                      ? 'Reactivar y confirmar vigencia'
+                      : 'Confirmar vigencia'}
                 </Button>
                 <Button
                   type="button"
                   variant="outline"
                   size="sm"
                   icon={Pencil}
-                  disabled={procesando || !['aprobada', 'pendiente'].includes(residencia.estado)}
+                  disabled={
+                    procesando ||
+                    ![
+                      'aprobada',
+                      'pendiente_confirmacion',
+                      'actualizacion_en_revision',
+                      'sin_cupos',
+                      'pendiente',
+                    ].includes(residencia.estado)
+                  }
                   onClick={abrirEdicion}
                 >
                   Actualizar datos

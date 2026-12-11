@@ -274,6 +274,11 @@ export default function DetalleResidencia() {
                 <Users aria-hidden="true" strokeWidth={1.5} className="size-4 text-ink-subtle" />
                 {u.capacidad === 1 ? '1 persona' : `Hasta ${u.capacidad} personas`} ·{' '}
                 {etiquetaSexo(u.sexoAceptado)}
+                {typeof u.cuposDisponibles === 'number' && (
+                  <span className="ml-auto rounded-full bg-unimet-blue-50 px-2 py-0.5 text-xs font-semibold text-unimet-blue tabular-nums">
+                    {u.cuposDisponibles === 1 ? '1 cupo' : `${u.cuposDisponibles} cupos`}
+                  </span>
+                )}
               </li>
               <li className="flex items-center gap-2.5">
                 <Bath aria-hidden="true" strokeWidth={1.5} className="size-4 text-ink-subtle" />

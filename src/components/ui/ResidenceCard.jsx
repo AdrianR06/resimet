@@ -19,7 +19,8 @@ import Photo from './Photo';
 const formatoPrecio = (monto) => `$${new Intl.NumberFormat('es-VE').format(monto)}`;
 
 export default function ResidenceCard({ residencia, priority = false, headingLevel = 'h3' }) {
-  const { id, codigo, titulo, tipo, banoPrivado, zona, precio, foto } = residencia;
+  const { id, codigo, titulo, tipo, banoPrivado, cuposDisponibles, zona, precio, foto } =
+    residencia;
   const Heading = headingLevel;
 
   return (
@@ -67,12 +68,21 @@ export default function ResidenceCard({ residencia, priority = false, headingLev
         </p>
 
         {/* mt-auto empuja el precio al fondo: en una fila de tarjetas quedan alineados. */}
-        <p className="mt-auto pt-3 whitespace-nowrap text-unimet-blue">
-          <span className="text-[1.625rem] font-bold tracking-tight tabular-nums">
-            {formatoPrecio(precio)}
-          </span>
-          <span className="ml-1 text-sm text-ink-muted">/ mes</span>
-        </p>
+        <div className="mt-auto flex flex-wrap items-baseline justify-between gap-2 pt-3">
+          <p className="whitespace-nowrap text-unimet-blue">
+            <span className="text-[1.625rem] font-bold tracking-tight tabular-nums">
+              {formatoPrecio(precio)}
+            </span>
+            <span className="ml-1 text-sm text-ink-muted">/ mes</span>
+          </p>
+          {typeof cuposDisponibles === 'number' && cuposDisponibles > 0 && (
+            <span className="rounded-full bg-unimet-blue-50 px-2.5 py-0.5 text-xs font-semibold text-unimet-blue tabular-nums">
+              {cuposDisponibles === 1
+                ? '1 cupo disponible'
+                : `${cuposDisponibles} cupos disponibles`}
+            </span>
+          )}
+        </div>
       </div>
     </article>
   );

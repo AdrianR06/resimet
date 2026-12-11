@@ -5,12 +5,13 @@ import {
   ClipboardList,
   ExternalLink,
   FileText,
+  MessageCircle,
   RefreshCw,
   ShieldCheck,
   X,
 } from 'lucide-react';
 import { metaEstadoUnidad } from '../../data/estadosUnidad';
-import { notificarEventoCorreo } from '../../lib/correos';
+import { construirEnlaceWhatsApp, notificarEventoCorreo } from '../../lib/correos';
 import { supabase } from '../../lib/supabase';
 import Card from '../ui/Card';
 
@@ -654,6 +655,30 @@ export default function TabPostulaciones({
               </a>{' '}
               · Móvil: {prov?.telefono_movil}
               {prov?.telefono_local ? ` · Local: ${prov.telefono_local}` : ''}
+              {(() => {
+                const nombreProv =
+                  prov?.tipo_proveedor === 'N'
+                    ? `${pn?.nombres || ''} ${pn?.apellidos || ''}`.trim()
+                    : org?.razon_social || '';
+                const wa = construirEnlaceWhatsApp(
+                  prov?.telefono_movil,
+                  `Hola ${nombreProv}, le escribimos de RESIMET (DDBE · UNIMET) respecto a su postulación ${u.codigo} (${u.titulo}) para coordinar el proceso de verificación e inspección presencial.`
+                );
+                return wa ? (
+                  <>
+                    {' · '}
+                    <a
+                      href={wa}
+                      target="_blank"
+                      rel="noreferrer"
+                      className="inline-flex items-center gap-1 font-semibold text-emerald-700 underline hover:text-emerald-800"
+                    >
+                      <MessageCircle aria-hidden="true" className="size-3.5" />
+                      WhatsApp
+                    </a>
+                  </>
+                ) : null;
+              })()}
             </p>
 
             {docPath ? (

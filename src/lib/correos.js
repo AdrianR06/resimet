@@ -52,6 +52,32 @@ export function metaEstadoGestion(estado) {
 }
 
 /**
+ * Construye un enlace seguro `https://wa.me/...` normalizando teléfonos venezolanos
+ * (ej. `0412-1234567`, `+58 414 1234567`, `4121234567` -> `584121234567`).
+ * Devuelve `null` si el teléfono no tiene suficientes dígitos válidos.
+ * @param {string | null | undefined} telefono
+ * @param {string} [texto]
+ */
+export function construirEnlaceWhatsApp(telefono, texto = '') {
+  if (!telefono) return null;
+  let digitos = String(telefono).replace(/\D/g, '');
+  if (!digitos) return null;
+
+  // Teléfonos locales venezolanos de 11 dígitos que empiezan por 0 (0412/0414/0416/0424/0426/0212...)
+  if (digitos.length === 11 && digitos.startsWith('0')) {
+    digitos = `58${digitos.slice(1)}`;
+  } else if (digitos.length === 10 && /^[24]/.test(digitos)) {
+    digitos = `58${digitos}`;
+  } else if (digitos.startsWith('00')) {
+    digitos = digitos.slice(2);
+  }
+
+  if (digitos.length < 10 || digitos.length > 15) return null;
+  const query = texto.trim() ? `?text=${encodeURIComponent(texto.trim())}` : '';
+  return `https://wa.me/${digitos}${query}`;
+}
+
+/**
  * Invoca la Edge Function `motor-correos-resimet` sin bloquear ni romper la UI.
  * @param {string} evento
  * @param {Record<string, unknown>} payload

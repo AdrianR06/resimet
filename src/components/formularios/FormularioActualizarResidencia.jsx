@@ -15,6 +15,7 @@ import Card from '../ui/Card';
 import { CORREO_RESIDENCIAS } from '../../data/ddbe';
 import { metaEstadoUnidad } from '../../data/estadosUnidad';
 import { SEXOS_ACEPTADOS, TIPOS_INMUEBLE, TIPOS_UNIDAD } from '../../lib/postulacionValidation';
+import { notificarEventoCorreo } from '../../lib/correos';
 import { isSupabaseConfigured, supabase } from '../../lib/supabase';
 
 const CAMPO =
@@ -158,6 +159,8 @@ export default function FormularioActualizarResidencia({ catalogos }) {
       return;
     }
 
+    notificarEventoCorreo('vigencia_confirmada', { codigo: residencia.codigo });
+
     setResidencia((prev) => ({
       ...prev,
       estado: data?.estado || prev.estado,
@@ -193,7 +196,7 @@ export default function FormularioActualizarResidencia({ catalogos }) {
     setMensajeExito('');
     setProcesando(true);
 
-    const { error } = await supabase.rpc('solicitar_actualizacion_proveedor', {
+    const { data: actData, error } = await supabase.rpc('solicitar_actualizacion_proveedor', {
       p_codigo: residencia.codigo,
       p_tipo_documento: cred.tipo_documento,
       p_documento: cred.documento.replace(/[.\-\s]/g, ''),
@@ -211,6 +214,12 @@ export default function FormularioActualizarResidencia({ catalogos }) {
     if (error) {
       setErrorAccion(error.message || 'No se pudo enviar tu solicitud de actualización.');
       return;
+    }
+
+    if (actData?.actualizacion_id) {
+      notificarEventoCorreo('actualizacion_recibida', {
+        actualizacion_id: actData.actualizacion_id,
+      });
     }
 
     setEditando(false);

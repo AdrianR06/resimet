@@ -11,6 +11,7 @@ import {
   Send,
 } from 'lucide-react';
 import { isSupabaseConfigured, supabase } from '../lib/supabase';
+import { notificarEventoCorreo } from '../lib/correos';
 import { compressImageFile } from '../lib/imageCompression';
 import {
   ESTADO_INICIAL_INMUEBLE,
@@ -285,6 +286,9 @@ export default function Formularios() {
         throw new Error(rpcError.message);
       }
 
+      if (Array.isArray(data?.codigos) && data.codigos.length > 0) {
+        notificarEventoCorreo('postulacion_recibida', { codigos: data.codigos });
+      }
       setResultado(data);
     } catch (err) {
       setErrorEnvio(err.message || 'Ocurrió un error al enviar tu postulación. Intenta de nuevo.');

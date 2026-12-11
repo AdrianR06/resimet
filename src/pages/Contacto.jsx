@@ -3,6 +3,7 @@ import { ChevronDown, CircleCheck, Mail, Send } from 'lucide-react';
 import MapaUnimet from '../components/MapaUnimet';
 import Button from '../components/ui/Button';
 import { AUTORIDADES_DDBE, CORREO_RESIDENCIAS, DDBE_NOMBRE } from '../data/ddbe';
+import { notificarEventoCorreo } from '../lib/correos';
 import { desplazarA } from '../lib/desplazar';
 import { isSupabaseConfigured, supabase } from '../lib/supabase';
 
@@ -56,16 +57,19 @@ function FormularioContacto() {
       return;
     }
     setEstado('enviando');
-    const { error } = await supabase.from('mensaje_contacto').insert({
-      nombre: datos.nombre.trim(),
-      correo: datos.correo.trim().toLowerCase(),
-      tipo_remitente: datos.tipo_remitente,
-      asunto: datos.asunto.trim(),
-      mensaje: datos.mensaje.trim(),
+    const { data, error } = await supabase.rpc('registrar_mensaje_contacto', {
+      p_nombre: datos.nombre.trim(),
+      p_correo: datos.correo.trim().toLowerCase(),
+      p_tipo_remitente: datos.tipo_remitente,
+      p_asunto: datos.asunto.trim(),
+      p_mensaje: datos.mensaje.trim(),
     });
     if (error) {
       setEstado('error');
       return;
+    }
+    if (data?.id) {
+      notificarEventoCorreo('contacto_recibido', { mensaje_id: data.id });
     }
     setDatos(VACIO);
     setEstado('enviado');

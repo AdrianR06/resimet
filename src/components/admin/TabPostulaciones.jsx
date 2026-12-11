@@ -10,6 +10,7 @@ import {
   X,
 } from 'lucide-react';
 import { metaEstadoUnidad } from '../../data/estadosUnidad';
+import { notificarEventoCorreo } from '../../lib/correos';
 import { supabase } from '../../lib/supabase';
 import Card from '../ui/Card';
 
@@ -133,6 +134,11 @@ export default function TabPostulaciones({
       setErrorMsg(`No se pudo actualizar el estado de la unidad: ${error.message}`);
       return;
     }
+    if (decision === 'aprobada_inspeccion') {
+      notificarEventoCorreo('aprobada_inspeccion', { unidad_id: unidadId });
+    } else if (decision === 'aprobada') {
+      notificarEventoCorreo('activa_publicada', { unidad_id: unidadId });
+    }
     onRefrescar();
   }
 
@@ -159,6 +165,10 @@ export default function TabPostulaciones({
       return;
     }
 
+    notificarEventoCorreo('rechazada', {
+      unidad_id: unidadId,
+      motivo: motivoRechazo.trim(),
+    });
     setRechazoActivoId(null);
     setMotivoRechazo('');
     onRefrescar();
@@ -218,6 +228,14 @@ export default function TabPostulaciones({
       return;
     }
 
+    if (formInspeccion.resultado === 'aprobada') {
+      notificarEventoCorreo('activa_publicada', { unidad_id: unidadId });
+    } else if (formInspeccion.resultado === 'rechazada') {
+      notificarEventoCorreo('rechazada', {
+        unidad_id: unidadId,
+        motivo: formInspeccion.motivo_rechazo.trim(),
+      });
+    }
     setInspeccionUnidadId(null);
     onRefrescar();
   }
@@ -244,6 +262,7 @@ export default function TabPostulaciones({
       return;
     }
 
+    notificarEventoCorreo('actualizacion_resuelta', { actualizacion_id: actId });
     setRechazoActId(null);
     setMotivoRechazoAct('');
     onRefrescar();

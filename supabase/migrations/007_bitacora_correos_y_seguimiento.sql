@@ -14,11 +14,16 @@ CREATE SEQUENCE IF NOT EXISTS public.consulta_ticket_seq START WITH 1 INCREMENT 
 CREATE OR REPLACE FUNCTION public.generar_ticket_consulta()
 RETURNS varchar(14)
 LANGUAGE plpgsql
+SECURITY DEFINER
+SET search_path = public
 AS $$
 BEGIN
   RETURN 'SOL-' || lpad(nextval('public.consulta_ticket_seq')::text, 3, '0');
 END;
 $$;
+
+GRANT USAGE, SELECT ON SEQUENCE public.consulta_ticket_seq TO authenticated;
+GRANT EXECUTE ON FUNCTION public.generar_ticket_consulta() TO authenticated;
 
 ALTER TABLE public.consulta
   ADD COLUMN IF NOT EXISTS ticket_codigo varchar(14),

@@ -1,5 +1,6 @@
 import { Link } from 'react-router-dom';
 import { ArrowRight, MessageCircle } from 'lucide-react';
+import { metaEstadoGestion } from '../../lib/correos';
 import Button from '../ui/Button';
 import Card from '../ui/Card';
 
@@ -34,21 +35,24 @@ export default function TabConsultas({ consultas }) {
     <div className="entrada space-y-3">
       {consultas.map((c) => {
         const u = firstOf(c.unidad);
-        const respondida = c.estado === 'respondido';
+        const estadoClave =
+          c.estado_gestion || (c.estado === 'respondido' ? 'en_contacto' : 'pendiente_revision');
+        const meta = metaEstadoGestion(estadoClave);
 
         return (
           <Card key={c.id} as="article" className="border border-line p-5">
             <div className="flex flex-wrap items-start justify-between gap-3">
               <div>
                 <div className="flex flex-wrap items-center gap-2">
+                  {c.ticket_codigo && (
+                    <span className="rounded bg-unimet-blue px-2 py-0.5 font-mono text-xs font-bold text-white">
+                      {c.ticket_codigo}
+                    </span>
+                  )}
                   <span
-                    className={`rounded-full px-2.5 py-0.5 text-xs font-semibold ${
-                      respondida
-                        ? 'bg-emerald-100 text-emerald-800'
-                        : 'bg-unimet-orange-100 text-unimet-orange-ink'
-                    }`}
+                    className={`rounded-full px-2.5 py-0.5 text-xs font-semibold ${meta.badge}`}
                   >
-                    {respondida ? 'Respondida' : 'Pendiente de respuesta'}
+                    {meta.labelEstudiante}
                   </span>
                   {u && (
                     <Link

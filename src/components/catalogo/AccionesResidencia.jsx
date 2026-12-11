@@ -4,6 +4,7 @@ import { CircleCheck, Heart, Home, MessageCircle, Send } from 'lucide-react';
 import Button from '../ui/Button';
 import { useAuth } from '../../context/useAuth';
 import { CORREO_RESIDENCIAS } from '../../data/ddbe';
+import { notificarEventoCorreo } from '../../lib/correos';
 import { supabase } from '../../lib/supabase';
 
 /*
@@ -52,6 +53,7 @@ export default function AccionesResidencia({ unidad }) {
   const [favorita, setFavorita] = useState(false);
   const [ocupado, setOcupado] = useState(false);
   const [aviso, setAviso] = useState(null); // 'perfil' | 'error' | 'solicitud_enviada' | 'consulta_enviada'
+  const [ticketGenerado, setTicketGenerado] = useState('');
   const [modoFormulario, setModoFormulario] = useState(null); // null | 'solicitar' | 'consultar'
   const [mensaje, setMensaje] = useState('');
 
@@ -138,15 +140,23 @@ export default function AccionesResidencia({ unidad }) {
       textoLimpio ||
       `Solicito enlace y orientación de RESIMET para optar por la residencia ${unidad.codigo} (${unidad.titulo}).`;
 
-    const { error } = await supabase.from('consulta').insert({
-      estudiante_id: user.id,
-      unidad_id: unidad.id,
-      asunto,
-      mensaje: cuerpo,
-    });
+    const { data, error } = await supabase
+      .from('consulta')
+      .insert({
+        estudiante_id: user.id,
+        unidad_id: unidad.id,
+        asunto,
+        mensaje: cuerpo,
+      })
+      .select('id, ticket_codigo')
+      .single();
 
     setOcupado(false);
     if (error) return manejarError(error);
+    if (data?.id) {
+      notificarEventoCorreo('solicitud_recibida', { consulta_id: data.id });
+    }
+    setTicketGenerado(data?.ticket_codigo || '');
     setAviso(esSolicitud ? 'solicitud_enviada' : 'consulta_enviada');
     setModoFormulario(null);
     setMensaje('');
@@ -251,8 +261,15 @@ export default function AccionesResidencia({ unidad }) {
           <span className="flex items-start gap-2">
             <CircleCheck aria-hidden="true" strokeWidth={1.75} className="mt-0.5 size-4 shrink-0" />
             <span>
-              Solicitud registrada. El equipo de RESIMET ({CORREO_RESIDENCIAS}) revisará tu perfil y
-              se pondrá en contacto contigo.
+              Solicitud registrada
+              {ticketGenerado ? (
+                <>
+                  {' '}
+                  con el ticket <strong className="font-mono">{ticketGenerado}</strong>
+                </>
+              ) : null}
+              . El equipo de RESIMET ({CORREO_RESIDENCIAS}) revisará tu perfil y se pondrá en
+              contacto contigo por correo.
             </span>
           </span>
         </Aviso>
@@ -261,7 +278,16 @@ export default function AccionesResidencia({ unidad }) {
         <Aviso tipo="ok">
           <span className="flex items-start gap-2">
             <CircleCheck aria-hidden="true" strokeWidth={1.75} className="mt-0.5 size-4 shrink-0" />
-            Consulta enviada a RESIMET. Puedes ver su estado en tu área personal.
+            <span>
+              Consulta enviada a RESIMET
+              {ticketGenerado ? (
+                <>
+                  {' '}
+                  (<strong className="font-mono">{ticketGenerado}</strong>)
+                </>
+              ) : null}
+              . Puedes ver su estado en tu área personal.
+            </span>
           </span>
         </Aviso>
       )}

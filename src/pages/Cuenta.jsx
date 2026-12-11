@@ -90,7 +90,9 @@ export default function Cuenta() {
         .order('creado_en', { ascending: false }),
       supabase
         .from('consulta')
-        .select('id, asunto, mensaje, estado, creado_en, unidad ( id, codigo, titulo )')
+        .select(
+          'id, ticket_codigo, asunto, mensaje, estado, estado_gestion, creado_en, unidad ( id, codigo, titulo )'
+        )
         .eq('estudiante_id', user.id)
         .order('creado_en', { ascending: false }),
       supabase

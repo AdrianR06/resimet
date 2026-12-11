@@ -98,7 +98,7 @@ export default function Admin() {
       supabase
         .from('consulta')
         .select(
-          'id, estudiante_id, asunto, mensaje, estado, creado_en, estudiante ( nombres, apellidos, carnet ), unidad ( codigo, titulo )'
+          'id, ticket_codigo, estudiante_id, unidad_id, asunto, mensaje, estado, estado_gestion, notas_internas, creado_en, estudiante ( nombres, apellidos, carnet ), unidad ( id, codigo, titulo, cupos_disponibles )'
         )
         .order('creado_en', { ascending: false }),
       supabase
@@ -151,7 +151,7 @@ export default function Admin() {
       estudiantesRes.error;
     if (err) {
       setErrorCarga(
-        `Error al cargar el panel de administración: ${err.message}. Asegúrate de haber ejecutado las migraciones 004, 005 y 006 en Supabase.`
+        `Error al cargar el panel de administración: ${err.message}. Asegúrate de haber ejecutado las migraciones 004–007 en Supabase.`
       );
     } else {
       setUnidades(unidadesRes.data || []);

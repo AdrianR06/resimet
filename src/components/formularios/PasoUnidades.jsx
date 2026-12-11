@@ -1,4 +1,5 @@
 import { Camera, Check, Plus, Star, Trash2 } from 'lucide-react';
+import AyudaCampo from '../ui/AyudaCampo';
 import { SEXOS_ACEPTADOS, TIPOS_UNIDAD, crearUnidadInicial } from '../../lib/postulacionValidation';
 
 const MAX_FOTOS_POR_UNIDAD = 5;
@@ -113,8 +114,16 @@ export default function PasoUnidades({ unidades, catalogos, erroresPorUnidad, on
 
             <div className="grid gap-4 sm:grid-cols-2">
               <div className="sm:col-span-2">
-                <label htmlFor={`titulo-${index}`} className="block text-sm font-semibold text-ink">
-                  Título de la publicación *
+                <label
+                  htmlFor={`titulo-${index}`}
+                  className="flex items-center gap-1.5 text-sm font-semibold text-ink"
+                >
+                  <span>Título de la publicación *</span>
+                  <AyudaCampo
+                    titulo="Título de la publicación"
+                    ejemplo="Ej.: Habitación luminosa con baño privado en Terrazas del Ávila"
+                    descripcion="Resume el tipo de espacio, un atributo clave y la zona. Evita usar todo en mayúsculas."
+                  />
                 </label>
                 <input
                   id={`titulo-${index}`}
@@ -170,8 +179,16 @@ export default function PasoUnidades({ unidades, catalogos, erroresPorUnidad, on
             {/* Condiciones económicas y capacidad */}
             <div className="grid gap-4 sm:grid-cols-4">
               <div>
-                <label htmlFor={`precio-${index}`} className="block text-sm font-semibold text-ink">
-                  Canon mensual (USD) *
+                <label
+                  htmlFor={`precio-${index}`}
+                  className="flex items-center gap-1.5 text-sm font-semibold text-ink"
+                >
+                  <span>Canon mensual (USD) *</span>
+                  <AyudaCampo
+                    titulo="Canon mensual en USD"
+                    ejemplo="Ej.: 280 o 350"
+                    descripcion="Escribe solo el monto numérico mensual en dólares estadounidenses, sin símbolos."
+                  />
                 </label>
                 <input
                   id={`precio-${index}`}
@@ -310,6 +327,13 @@ export default function PasoUnidades({ unidades, catalogos, erroresPorUnidad, on
                 className="block text-sm font-semibold text-ink"
               >
                 Descripción adicional (opcional)
+                <AyudaCampo
+                  titulo="Qué incluir en la descripción"
+                  ejemplos={[
+                    'Habitación de 14 m² con cama matrimonial, escritorio amplio, clóset empotrado y buena ventilación natural.',
+                    'Incluye derecho a cocina equipada y lavadora una vez por semana.',
+                  ]}
+                />
               </label>
               <textarea
                 id={`descripcion-${index}`}

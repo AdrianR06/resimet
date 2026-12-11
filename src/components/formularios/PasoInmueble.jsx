@@ -1,4 +1,5 @@
 import { Check } from 'lucide-react';
+import AyudaCampo from '../ui/AyudaCampo';
 import { ROLES_RESPONSABLE, TIPOS_INMUEBLE } from '../../lib/postulacionValidation';
 
 const CAMPO =
@@ -15,6 +16,11 @@ export default function PasoInmueble({ inmueble, catalogos, errores, onChange })
       [field]: existe ? actuales.filter((x) => x !== id) : [...actuales, id],
     });
   }
+
+  const formaOtros = catalogos.formasPago.find(
+    (fp) => fp.nombre.trim().toLowerCase() === 'otros' || fp.nombre.trim().toLowerCase() === 'otro'
+  );
+  const seleccionoOtros = formaOtros ? inmueble.forma_pago_ids.includes(formaOtros.id) : false;
 
   return (
     <div className="space-y-6">
@@ -37,7 +43,7 @@ export default function PasoInmueble({ inmueble, catalogos, errores, onChange })
             id="zona-id"
             value={inmueble.zona_id}
             onChange={(e) => onChange({ ...inmueble, zona_id: e.target.value })}
-            className={`${CAMPO} campo-select`}
+            className={`campo-select ${CAMPO}`}
           >
             <option value="">Selecciona una zona…</option>
             {catalogos.zonas.map((z) => (
@@ -57,7 +63,7 @@ export default function PasoInmueble({ inmueble, catalogos, errores, onChange })
             id="tipo-inmueble"
             value={inmueble.tipo_inmueble}
             onChange={(e) => onChange({ ...inmueble, tipo_inmueble: e.target.value })}
-            className={`${CAMPO} campo-select`}
+            className={`campo-select ${CAMPO}`}
           >
             {TIPOS_INMUEBLE.map((t) => (
               <option key={t.value} value={t.value}>
@@ -72,11 +78,19 @@ export default function PasoInmueble({ inmueble, catalogos, errores, onChange })
         <div>
           <label htmlFor="direccion" className="block text-sm font-semibold text-ink">
             Dirección detallada *
+            <AyudaCampo
+              titulo="Ejemplos de dirección detallada"
+              ejemplos={[
+                'Urb. Terrazas del Ávila, Calle 4, Res. El Parque, Piso 5, Apto 5B.',
+                'Urb. La Urbina, Av. Principal, Quinta Los Girasoles, N.° 12.',
+              ]}
+              nota="La dirección exacta es privada y solo la revisa el equipo de RESIMET."
+            />
           </label>
           <textarea
             id="direccion"
             rows={3}
-            placeholder="Urbanización, calle, edificio/quinta (la dirección exacta solo la revisa la DDBE)"
+            placeholder="Urbanización, calle, edificio/quinta (solo la revisa RESIMET)"
             value={inmueble.direccion}
             onChange={(e) => onChange({ ...inmueble, direccion: e.target.value })}
             className={`${CAMPO} resize-y`}
@@ -87,6 +101,14 @@ export default function PasoInmueble({ inmueble, catalogos, errores, onChange })
         <div>
           <label htmlFor="punto-ref" className="block text-sm font-semibold text-ink">
             Punto de referencia cercano *
+            <AyudaCampo
+              titulo="Ejemplos de punto de referencia"
+              ejemplos={[
+                'A 5 minutos caminando de la entrada principal de la UNIMET.',
+                'A dos cuadras del Metro Los Dos Caminos, frente al supermercado.',
+              ]}
+              nota="Este dato sí se muestra al estudiante para orientarse sin revelar tu dirección exacta."
+            />
           </label>
           <textarea
             id="punto-ref"
@@ -112,7 +134,7 @@ export default function PasoInmueble({ inmueble, catalogos, errores, onChange })
             id="rol-resp"
             value={inmueble.rol_responsable}
             onChange={(e) => onChange({ ...inmueble, rol_responsable: e.target.value })}
-            className={`${CAMPO} campo-select`}
+            className={`campo-select ${CAMPO}`}
           >
             {ROLES_RESPONSABLE.map((r) => (
               <option key={r.value} value={r.value}>
@@ -139,6 +161,12 @@ export default function PasoInmueble({ inmueble, catalogos, errores, onChange })
       <div>
         <span className="block text-sm font-semibold text-unimet-blue">
           Servicios generales del inmueble
+          <AyudaCampo
+            titulo="Servicios compartidos"
+            ejemplos={[
+              'Marca todo lo que está disponible en el inmueble para los residentes (Wi-Fi, cocina, agua con tanque, vigilancia, etc.).',
+            ]}
+          />
         </span>
         <p className="mt-0.5 text-xs text-ink-subtle">
           Selecciona los servicios compartidos que ofrece el inmueble.
@@ -170,6 +198,13 @@ export default function PasoInmueble({ inmueble, catalogos, errores, onChange })
       <div>
         <span className="block text-sm font-semibold text-unimet-blue">
           Formas de pago aceptadas *
+          <AyudaCampo
+            titulo="Formas de pago"
+            ejemplos={[
+              'Selecciona todas las vías que aceptas para el canon mensual.',
+              'Si aceptas PayPal, Zinli, Euros u otra modalidad, selecciona "Otros" y descríbela abajo.',
+            ]}
+          />
         </span>
         <div className="mt-2.5 flex flex-wrap gap-2">
           {catalogos.formasPago.map((fp) => {
@@ -195,6 +230,23 @@ export default function PasoInmueble({ inmueble, catalogos, errores, onChange })
         {errores.forma_pago_ids && (
           <p className="mt-1.5 text-xs text-red-600">{errores.forma_pago_ids}</p>
         )}
+
+        {seleccionoOtros && (
+          <div className="mt-3 max-w-md">
+            <label htmlFor="otras-formas-pago" className="block text-xs font-semibold text-ink">
+              Especifica qué otras formas de pago aceptas (opcional)
+            </label>
+            <input
+              id="otras-formas-pago"
+              type="text"
+              maxLength={150}
+              placeholder="Ej. Euros en efectivo, Zinli, PayPal o transferencia Banesco Panamá"
+              value={inmueble.otras_formas_pago || ''}
+              onChange={(e) => onChange({ ...inmueble, otras_formas_pago: e.target.value })}
+              className={CAMPO}
+            />
+          </div>
+        )}
       </div>
 
       {/* Políticas y observaciones */}
@@ -202,6 +254,13 @@ export default function PasoInmueble({ inmueble, catalogos, errores, onChange })
         <div>
           <label htmlFor="politicas" className="block text-sm font-semibold text-ink">
             Políticas de convivencia (opcional)
+            <AyudaCampo
+              titulo="Ejemplos de normas de convivencia"
+              ejemplos={[
+                'Horario de silencio de 10:00 pm a 7:00 am.',
+                'Visitas permitidas solo en áreas comunes hasta las 8:00 pm; no se permiten mascotas ni fumar.',
+              ]}
+            />
           </label>
           <textarea
             id="politicas"
@@ -216,6 +275,13 @@ export default function PasoInmueble({ inmueble, catalogos, errores, onChange })
         <div>
           <label htmlFor="problemas" className="block text-sm font-semibold text-ink">
             Notas sobre servicios básicos (opcional)
+            <AyudaCampo
+              titulo="Ejemplos sobre agua, luz e internet"
+              ejemplos={[
+                'Agua llega lunes, miércoles y viernes; el edificio cuenta con tanque de reserva.',
+                'Internet fibra óptica de 200 Mbps con respaldo UPS.',
+              ]}
+            />
           </label>
           <textarea
             id="problemas"

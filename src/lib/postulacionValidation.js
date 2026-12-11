@@ -40,13 +40,14 @@ export const ESTADO_INICIAL_PROVEEDOR = {
   correo: '',
   telefono_movil: '',
   telefono_local: '',
+  // Documento de identidad obligatorio (cédula o RIF — privado, solo administradores DDBE/RESIMET)
+  documento_identidad_archivo: null,
+  documento_identidad_preview: '',
+  documento_identidad_nombre: '',
   // Persona natural ('N')
   nombres: '',
   apellidos: '',
   nacionalidad: 'venezolana',
-  foto_consentimiento: false,
-  foto_archivo: null,
-  foto_preview: '',
   // Organización ('O')
   razon_social: '',
   persona_contacto: '',
@@ -61,6 +62,7 @@ export const ESTADO_INICIAL_INMUEBLE = {
   rol_responsable: 'propietario',
   politicas_convivencia: '',
   problemas_servicios: '',
+  otras_formas_pago: '',
   servicio_ids: [],
   forma_pago_ids: [],
 };
@@ -104,10 +106,6 @@ export function validarPasoProveedor(proveedor) {
     if (!proveedor.apellidos.trim()) {
       errores.apellidos = 'Ingresa tus apellidos.';
     }
-    if (proveedor.foto_archivo && !proveedor.foto_consentimiento) {
-      errores.foto_consentimiento =
-        'Debes marcar el consentimiento explícito para incluir tu fotografía.';
-    }
   } else {
     if (!['J', 'G'].includes(proveedor.tipo_documento)) {
       errores.tipo_documento = 'Para organización el RIF debe comenzar con J o G.';
@@ -121,6 +119,11 @@ export function validarPasoProveedor(proveedor) {
     if (!proveedor.persona_contacto.trim()) {
       errores.persona_contacto = 'Ingresa el nombre de la persona de contacto.';
     }
+  }
+
+  if (!proveedor.documento_identidad_archivo) {
+    errores.documento_identidad_archivo =
+      'Adjunta una foto o PDF legible de tu documento de identidad (cédula o RIF). Solo lo ven los administradores de RESIMET.';
   }
 
   if (!EMAIL_REGEX.test(proveedor.correo.trim())) {

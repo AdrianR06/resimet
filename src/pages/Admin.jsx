@@ -27,18 +27,20 @@ const SELECT_UNIDADES_ADMIN = `
   id, codigo, titulo, descripcion, tipo_unidad, capacidad, bano_privado,
   sexo_aceptado, precio_mensual, meses_deposito, meses_adelantados,
   duracion_contrato_meses, disponible_desde, estado, creado_en, actualizado_en,
+  fecha_ultima_confirmacion, aviso_vigencia_enviado_en,
   imagen ( orden, ruta, es_portada ),
   unidad_comodidad ( comodidad ( id, nombre ) ),
   revision ( id, fecha, decision, motivo ),
   baja ( id, fecha, motivo, alquilada_a_unimet, comentario ),
   inmueble (
     id, tipo_inmueble, direccion, punto_referencia, responsable_reside,
-    rol_responsable, politicas_convivencia, problemas_servicios,
+    rol_responsable, politicas_convivencia, problemas_servicios, otras_formas_pago,
     zona ( id, nombre, municipio ),
     inmueble_servicio ( servicio ( id, nombre ) ),
     inmueble_forma_pago ( forma_pago ( id, nombre ) ),
     proveedor (
       id, tipo_proveedor, tipo_documento, documento, correo, telefono_movil, telefono_local,
+      documento_identidad_path, tyc_aceptado_en,
       persona_natural ( nombres, apellidos, nacionalidad, foto_path, foto_consentimiento ),
       organizacion ( razon_social, persona_contacto )
     )
@@ -58,6 +60,8 @@ export default function Admin() {
   const [comodidades, setComodidades] = useState([]);
   const [formasPago, setFormasPago] = useState([]);
   const [estudiantes, setEstudiantes] = useState([]);
+  const [correosPorEstudiante, setCorreosPorEstudiante] = useState({});
+  const [actualizacionesPendientes, setActualizacionesPendientes] = useState([]);
   const [cargandoDatos, setCargandoDatos] = useState(false);
   const [errorCarga, setErrorCarga] = useState('');
 
@@ -77,6 +81,8 @@ export default function Admin() {
       comodidadesRes,
       formasPagoRes,
       estudiantesRes,
+      correosRes,
+      actualizacionesRes,
     ] = await Promise.all([
       supabase
         .from('unidad')
@@ -86,19 +92,19 @@ export default function Admin() {
       supabase
         .from('consulta')
         .select(
-          'id, asunto, mensaje, estado, creado_en, estudiante ( nombres, apellidos, carnet ), unidad ( codigo, titulo )'
+          'id, estudiante_id, asunto, mensaje, estado, creado_en, estudiante ( nombres, apellidos, carnet ), unidad ( codigo, titulo )'
         )
         .order('creado_en', { ascending: false }),
       supabase
         .from('reporte')
         .select(
-          'id, tipo, descripcion, estado, creado_en, estudiante ( nombres, apellidos, carnet ), unidad ( codigo, titulo )'
+          'id, estudiante_id, tipo, descripcion, estado, creado_en, estudiante ( nombres, apellidos, carnet ), unidad ( codigo, titulo )'
         )
         .order('creado_en', { ascending: false }),
       supabase
         .from('solicitud_busqueda')
         .select(
-          'id, zona_id, presupuesto_max, comentarios, estado, creado_en, zona ( id, nombre, municipio ), solicitud_tipo_alojamiento ( tipo_unidad ), estudiante ( nombres, apellidos, carnet, rol, verificado )'
+          'id, estudiante_id, zona_id, presupuesto_max, comentarios, estado, creado_en, zona ( id, nombre, municipio ), solicitud_zona_preferida ( prioridad, zona ( id, nombre ) ), solicitud_tipo_alojamiento ( tipo_unidad ), estudiante ( nombres, apellidos, carnet, rol, verificado )'
         )
         .order('creado_en', { ascending: false }),
       supabase
@@ -111,9 +117,17 @@ export default function Admin() {
       supabase
         .from('estudiante')
         .select(
-          'id, carnet, cedula, comprobante_admision, nombres, apellidos, telefono, rol, estado_procedencia, verificado, creado_en, estudiante_programa ( programa ( id, nombre, nivel ) )'
+          'id, carnet, cedula, comprobante_admision, via_ingreso, fecha_probable_ingreso, nombres, apellidos, telefono, rol, estado_procedencia, verificado, creado_en, estudiante_programa ( programa ( id, nombre, nivel ) )'
         )
         .order('verificado', { ascending: true })
+        .order('creado_en', { ascending: false }),
+      supabase.rpc('obtener_correos_estudiantes'),
+      supabase
+        .from('actualizacion_unidad')
+        .select(
+          'id, unidad_id, datos_propuestos, estado, creado_en, unidad ( id, codigo, titulo, precio_mensual, capacidad, bano_privado, sexo_aceptado, meses_deposito, meses_adelantados, duracion_contrato_meses, disponible_desde, descripcion, inmueble ( politicas_convivencia, problemas_servicios, otras_formas_pago ) )'
+        )
+        .eq('estado', 'pendiente')
         .order('creado_en', { ascending: false }),
     ]);
 
@@ -129,7 +143,9 @@ export default function Admin() {
       formasPagoRes.error ||
       estudiantesRes.error;
     if (err) {
-      setErrorCarga(`Error al cargar el panel de administración: ${err.message}`);
+      setErrorCarga(
+        `Error al cargar el panel de administración: ${err.message}. Si acabas de actualizar el proyecto, asegúrate de haber ejecutado la migración 004_mejoras_finales.sql en Supabase.`
+      );
     } else {
       setUnidades(unidadesRes.data || []);
       setMensajes(mensajesRes.data || []);
@@ -141,6 +157,17 @@ export default function Admin() {
       setComodidades(comodidadesRes.data || []);
       setFormasPago(formasPagoRes.data || []);
       setEstudiantes(estudiantesRes.data || []);
+
+      const mapaCorreos = {};
+      if (!correosRes.error && Array.isArray(correosRes.data)) {
+        for (const fila of correosRes.data) {
+          if (fila.estudiante_id && fila.correo) {
+            mapaCorreos[fila.estudiante_id] = fila.correo;
+          }
+        }
+      }
+      setCorreosPorEstudiante(mapaCorreos);
+      setActualizacionesPendientes(!actualizacionesRes.error ? actualizacionesRes.data || [] : []);
     }
 
     setCargandoDatos(false);
@@ -184,7 +211,7 @@ export default function Admin() {
           <ShieldAlert aria-hidden="true" strokeWidth={1.75} className="size-5 shrink-0" />
           <span className="text-sm font-semibold">Acceso restringido</span>
         </div>
-        <h1 className="mt-3 text-h2 text-unimet-blue">Solo personal autorizado de la DDBE</h1>
+        <h1 className="mt-3 text-h2 text-unimet-blue">Solo personal autorizado de RESIMET</h1>
         <p className="mt-2 text-sm text-ink-muted">
           Tu cuenta (<strong className="text-ink">{user.email}</strong>) no figura en la tabla de
           administradores. Si eres estudiante o aspirante, puedes continuar en tu área personal.
@@ -214,8 +241,8 @@ export default function Admin() {
   const pestanas = [
     {
       id: 'postulaciones',
-      label: 'Postulaciones pendientes',
-      count: totalPendientes,
+      label: 'Postulaciones y cambios',
+      count: totalPendientes + actualizacionesPendientes.length,
       icon: ClipboardCheck,
     },
     {
@@ -273,9 +300,9 @@ export default function Admin() {
       {/* Indicadores rápidos */}
       <div className="entrada grid gap-3 sm:grid-cols-2 lg:grid-cols-4">
         <Card className="border border-line p-4">
-          <p className="text-xs font-medium text-ink-subtle">Postulaciones pendientes</p>
+          <p className="text-xs font-medium text-ink-subtle">Postulaciones / cambios pendientes</p>
           <p className="mt-1 text-2xl font-bold tabular-nums text-unimet-orange-ink">
-            {totalPendientes}
+            {totalPendientes + actualizacionesPendientes.length}
           </p>
         </Card>
         <Card className="border border-line p-4">
@@ -341,12 +368,17 @@ export default function Admin() {
 
       {cargandoDatos && unidades.length === 0 ? (
         <Card className="border border-line p-8 text-center">
-          <p className="text-sm text-ink-muted">Cargando panel DDBE…</p>
+          <p className="text-sm text-ink-muted">Cargando panel de RESIMET…</p>
         </Card>
       ) : (
         <div key={tab} className="entrada">
           {tab === 'postulaciones' && (
-            <TabPostulaciones unidades={unidades} adminId={user.id} onRefrescar={cargarPanel} />
+            <TabPostulaciones
+              unidades={unidades}
+              actualizacionesPendientes={actualizacionesPendientes}
+              adminId={user.id}
+              onRefrescar={cargarPanel}
+            />
           )}
           {tab === 'unidades' && <TabUnidades unidades={unidades} onRefrescar={cargarPanel} />}
           {tab === 'bandejas' && (
@@ -354,10 +386,13 @@ export default function Admin() {
               mensajes={mensajes}
               consultas={consultas}
               reportes={reportes}
+              correosPorEstudiante={correosPorEstudiante}
               onRefrescar={cargarPanel}
             />
           )}
-          {tab === 'solicitudes' && <TabSolicitudes solicitudes={solicitudes} />}
+          {tab === 'solicitudes' && (
+            <TabSolicitudes solicitudes={solicitudes} correosPorEstudiante={correosPorEstudiante} />
+          )}
           {tab === 'catalogos' && (
             <TabCatalogos
               zonas={zonas}
@@ -368,7 +403,11 @@ export default function Admin() {
             />
           )}
           {tab === 'estudiantes' && (
-            <TabEstudiantes estudiantes={estudiantes} onRefrescar={cargarPanel} />
+            <TabEstudiantes
+              estudiantes={estudiantes}
+              correosPorEstudiante={correosPorEstudiante}
+              onRefrescar={cargarPanel}
+            />
           )}
         </div>
       )}

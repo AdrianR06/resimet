@@ -1,4 +1,5 @@
-import { Building2, Camera, Trash2, User } from 'lucide-react';
+import { Building2, FileText, ShieldCheck, Trash2, Upload, User } from 'lucide-react';
+import AyudaCampo from '../ui/AyudaCampo';
 import { NACIONALIDADES } from '../../lib/postulacionValidation';
 
 const CAMPO =
@@ -11,41 +12,38 @@ export default function PasoProveedor({ proveedor, errores, onChange }) {
 
   function handleTipoChange(nuevoTipo) {
     if (nuevoTipo === proveedor.tipo_proveedor) return;
-    if (nuevoTipo === 'O' && proveedor.foto_preview) {
-      URL.revokeObjectURL(proveedor.foto_preview);
-    }
     onChange({
       ...proveedor,
       tipo_proveedor: nuevoTipo,
       tipo_documento: nuevoTipo === 'N' ? 'V' : 'J',
       documento: '',
-      ...(nuevoTipo === 'O'
-        ? { foto_archivo: null, foto_preview: '', foto_consentimiento: false }
-        : {}),
     });
   }
 
-  function handleFotoChange(event) {
+  function handleDocumentoChange(event) {
     const file = event.target.files?.[0];
     if (!file) return;
-    if (proveedor.foto_preview) {
-      URL.revokeObjectURL(proveedor.foto_preview);
+    if (proveedor.documento_identidad_preview) {
+      URL.revokeObjectURL(proveedor.documento_identidad_preview);
     }
+    const esImagen = file.type.startsWith('image/');
     onChange({
       ...proveedor,
-      foto_archivo: file,
-      foto_preview: URL.createObjectURL(file),
+      documento_identidad_archivo: file,
+      documento_identidad_preview: esImagen ? URL.createObjectURL(file) : '',
+      documento_identidad_nombre: file.name,
     });
   }
 
-  function handleQuitarFoto() {
-    if (proveedor.foto_preview) {
-      URL.revokeObjectURL(proveedor.foto_preview);
+  function handleQuitarDocumento() {
+    if (proveedor.documento_identidad_preview) {
+      URL.revokeObjectURL(proveedor.documento_identidad_preview);
     }
     onChange({
       ...proveedor,
-      foto_archivo: null,
-      foto_preview: '',
+      documento_identidad_archivo: null,
+      documento_identidad_preview: '',
+      documento_identidad_nombre: '',
     });
   }
 
@@ -54,14 +52,24 @@ export default function PasoProveedor({ proveedor, errores, onChange }) {
       <div>
         <h2 className="text-h3 text-unimet-blue">1. Datos del proveedor</h2>
         <p className="mt-1 text-sm text-ink-muted">
-          Esta información es privada y la usa únicamente la DDBE para verificar tu identidad y
-          coordinar el proceso. Nunca se publica en el catálogo.
+          Esta información es estrictamente privada y la usa únicamente el equipo administrador de
+          RESIMET (DDBE) para verificar tu identidad. Nunca se muestra a los estudiantes ni al
+          público.
         </p>
       </div>
 
       {/* Selector Persona Natural vs Organización */}
       <div>
-        <span className="block text-sm font-semibold text-ink">Tipo de proveedor</span>
+        <span className="block text-sm font-semibold text-ink">
+          Tipo de proveedor
+          <AyudaCampo
+            titulo="¿Cuál opción elegir?"
+            ejemplos={[
+              'Persona natural: si eres dueño particular de una casa, apartamento o habitación (cédula V o E).',
+              'Organización o residencia: si administras una posada, empresa o residencia estudiantil con RIF (J o G).',
+            ]}
+          />
+        </span>
         <div className="mt-2 grid gap-3 sm:grid-cols-2">
           <button
             type="button"
@@ -121,7 +129,7 @@ export default function PasoProveedor({ proveedor, errores, onChange }) {
             id="tipo-doc"
             value={proveedor.tipo_documento}
             onChange={(e) => onChange({ ...proveedor, tipo_documento: e.target.value })}
-            className={`${CAMPO} campo-select`}
+            className={`campo-select ${CAMPO}`}
           >
             {esNatural ? (
               <>
@@ -143,6 +151,11 @@ export default function PasoProveedor({ proveedor, errores, onChange }) {
         <div className="sm:col-span-2">
           <label htmlFor="documento" className="block text-sm font-semibold text-ink">
             {esNatural ? 'Número de cédula (sin puntos)' : 'Número de RIF (sin guiones)'} *
+            <AyudaCampo
+              titulo={esNatural ? 'Formato de cédula' : 'Formato de RIF'}
+              ejemplos={esNatural ? ['15432890', '9876543'] : ['401234567', '309876541']}
+              nota="Guarda este dato: lo necesitarás junto con el código RES-XXX para actualizar o confirmar vigencia."
+            />
           </label>
           <input
             id="documento"
@@ -167,6 +180,7 @@ export default function PasoProveedor({ proveedor, errores, onChange }) {
             <input
               id="nombres"
               type="text"
+              placeholder="Ej. María Elena"
               value={proveedor.nombres}
               onChange={(e) => onChange({ ...proveedor, nombres: e.target.value })}
               className={CAMPO}
@@ -181,6 +195,7 @@ export default function PasoProveedor({ proveedor, errores, onChange }) {
             <input
               id="apellidos"
               type="text"
+              placeholder="Ej. Pérez Rodríguez"
               value={proveedor.apellidos}
               onChange={(e) => onChange({ ...proveedor, apellidos: e.target.value })}
               className={CAMPO}
@@ -196,7 +211,7 @@ export default function PasoProveedor({ proveedor, errores, onChange }) {
               id="nacionalidad"
               value={proveedor.nacionalidad}
               onChange={(e) => onChange({ ...proveedor, nacionalidad: e.target.value })}
-              className={`${CAMPO} campo-select`}
+              className={`campo-select ${CAMPO}`}
             >
               {NACIONALIDADES.map((n) => (
                 <option key={n.value} value={n.value}>
@@ -249,6 +264,11 @@ export default function PasoProveedor({ proveedor, errores, onChange }) {
         <div>
           <label htmlFor="correo" className="block text-sm font-semibold text-ink">
             Correo electrónico *
+            <AyudaCampo
+              titulo="Correo de contacto"
+              ejemplos={['propietario@gmail.com', 'administracion@residencia.com']}
+              nota="Aquí recibirás tu confirmación de postulación y el aviso mensual para renovar vigencia."
+            />
           </label>
           <input
             id="correo"
@@ -263,7 +283,11 @@ export default function PasoProveedor({ proveedor, errores, onChange }) {
 
         <div>
           <label htmlFor="tel-movil" className="block text-sm font-semibold text-ink">
-            Teléfono móvil *
+            Teléfono móvil / WhatsApp *
+            <AyudaCampo
+              titulo="Formato recomendado"
+              ejemplos={['0414-1234567', '+58 412 5550199']}
+            />
           </label>
           <input
             id="tel-movil"
@@ -296,74 +320,72 @@ export default function PasoProveedor({ proveedor, errores, onChange }) {
         </div>
       </div>
 
-      {/* Foto opcional del proveedor con consentimiento explícito */}
-      {esNatural && (
-        <div className="rounded-control border border-line bg-surface p-4">
-          <div className="flex items-center gap-2 text-unimet-blue">
-            <Camera aria-hidden="true" strokeWidth={1.75} className="size-4 shrink-0" />
-            <p className="text-sm font-semibold">Fotografía del propietario (opcional)</p>
-          </div>
-          <p className="mt-1 text-xs text-ink-muted">
-            Ayuda a generar confianza con los estudiantes. Solo será visible para estudiantes de la
-            UNIMET que hayan iniciado sesión.
-          </p>
-
-          <label className="mt-3 flex cursor-pointer items-start gap-2.5 text-sm text-ink">
-            <input
-              type="checkbox"
-              checked={proveedor.foto_consentimiento}
-              onChange={(e) => {
-                const checked = e.target.checked;
-                if (!checked && proveedor.foto_preview) {
-                  URL.revokeObjectURL(proveedor.foto_preview);
-                }
-                onChange({
-                  ...proveedor,
-                  foto_consentimiento: checked,
-                  ...(checked ? {} : { foto_archivo: null, foto_preview: '' }),
-                });
-              }}
-              className="mt-0.5 size-4 rounded border-line accent-unimet-orange"
+      {/* Documento de identidad obligatorio (privado solo-admin DDBE/RESIMET) */}
+      <div className="rounded-control border border-unimet-blue-200 bg-surface p-4">
+        <div className="flex items-center gap-2 text-unimet-blue">
+          <ShieldCheck aria-hidden="true" strokeWidth={1.75} className="size-4 shrink-0" />
+          <p className="text-sm font-semibold">
+            {esNatural
+              ? 'Foto o PDF de tu cédula de identidad *'
+              : 'Foto o PDF del RIF y cédula del representante *'}
+            <AyudaCampo
+              titulo="Documento de verificación"
+              ejemplos={[
+                'Fotografía nítida y legible de tu cédula de identidad (JPG, PNG o WEBP).',
+                'O copia escaneada en formato PDF (máximo 5 MB).',
+              ]}
+              nota="Este archivo se guarda en un espacio privado al que únicamente tienen acceso los administradores de RESIMET. Los estudiantes nunca lo verán."
             />
-            <span>
-              Doy mi consentimiento para mostrar mi fotografía únicamente a estudiantes verificados
-              con sesión iniciada.
-            </span>
-          </label>
-          {errores.foto_consentimiento && (
-            <p className="mt-1 text-xs text-red-600">{errores.foto_consentimiento}</p>
-          )}
+          </p>
+        </div>
+        <p className="mt-1 text-xs text-ink-muted">
+          Requisito obligatorio de verificación. Solo lo consultan los administradores de la DDBE /
+          RESIMET; los estudiantes nunca ven tu documento ni tu fotografía.
+        </p>
 
-          {proveedor.foto_consentimiento && (
-            <div className="mt-3.5 flex flex-wrap items-center gap-4">
-              {proveedor.foto_preview ? (
-                <div className="flex items-center gap-3">
-                  <img
-                    src={proveedor.foto_preview}
-                    alt="Vista previa del proveedor"
-                    className="size-16 rounded-full border border-line object-cover shadow-soft"
-                  />
-                  <button
-                    type="button"
-                    onClick={handleQuitarFoto}
-                    className="inline-flex min-h-9 items-center gap-1.5 rounded-control border border-line bg-white px-3 py-1.5 text-xs font-semibold text-ink transition-colors hover:border-red-200 hover:bg-red-50 hover:text-red-700"
-                  >
-                    <Trash2 aria-hidden="true" className="size-3.5" />
-                    Quitar foto
-                  </button>
-                </div>
-              ) : (
-                <input
-                  type="file"
-                  accept="image/jpeg,image/png,image/webp"
-                  onChange={handleFotoChange}
-                  className="text-xs text-ink-muted file:mr-3 file:min-h-9 file:cursor-pointer file:rounded-control file:border-0 file:bg-unimet-blue file:px-3.5 file:py-2 file:text-xs file:font-semibold file:text-white hover:file:bg-unimet-blue-dark"
+        <div className="mt-3.5 flex flex-wrap items-center gap-4">
+          {proveedor.documento_identidad_archivo ? (
+            <div className="flex flex-wrap items-center gap-3">
+              {proveedor.documento_identidad_preview ? (
+                <img
+                  src={proveedor.documento_identidad_preview}
+                  alt="Vista previa del documento de identidad"
+                  className="h-16 w-24 rounded-control border border-line object-cover shadow-soft"
                 />
+              ) : (
+                <div className="flex items-center gap-2 rounded-control border border-line bg-white px-3 py-2 text-xs font-medium text-unimet-blue">
+                  <FileText aria-hidden="true" className="size-4 shrink-0" />
+                  <span className="max-w-52 truncate">{proveedor.documento_identidad_nombre}</span>
+                </div>
               )}
+
+              <button
+                type="button"
+                onClick={handleQuitarDocumento}
+                className="inline-flex min-h-9 items-center gap-1.5 rounded-control border border-line bg-white px-3 py-1.5 text-xs font-semibold text-ink transition-colors hover:border-red-200 hover:bg-red-50 hover:text-red-700"
+              >
+                <Trash2 aria-hidden="true" className="size-3.5" />
+                Cambiar archivo
+              </button>
             </div>
+          ) : (
+            <label className="inline-flex min-h-10 cursor-pointer items-center gap-2 rounded-control bg-unimet-blue px-4 py-2 text-xs font-semibold text-white transition-colors hover:bg-unimet-blue-dark">
+              <Upload aria-hidden="true" className="size-4" />
+              Adjuntar documento (JPG, PNG o PDF)
+              <input
+                type="file"
+                accept="image/jpeg,image/png,image/webp,application/pdf"
+                onChange={handleDocumentoChange}
+                className="hidden"
+              />
+            </label>
           )}
         </div>
-      )}
+
+        {errores.documento_identidad_archivo && (
+          <p className="mt-2 text-xs text-red-600">{errores.documento_identidad_archivo}</p>
+        )}
+      </div>
     </div>
   );
 }

@@ -83,7 +83,7 @@ export default function Cuenta() {
       supabase
         .from('solicitud_busqueda')
         .select(
-          'id, presupuesto_max, comentarios, estado, creado_en, zona ( id, nombre ), solicitud_tipo_alojamiento ( tipo_unidad )'
+          'id, presupuesto_max, comentarios, estado, creado_en, zona ( id, nombre ), solicitud_zona_preferida ( prioridad, zona ( id, nombre ) ), solicitud_tipo_alojamiento ( tipo_unidad )'
         )
         .eq('estudiante_id', user.id)
         .order('creado_en', { ascending: false }),
@@ -161,14 +161,14 @@ export default function Cuenta() {
               {perfil
                 ? perfil.verificado
                   ? 'Cuenta verificada'
-                  : 'Pendiente de verificación DDBE'
+                  : 'Pendiente de verificación RESIMET'
                 : 'Sesión iniciada'}
             </span>
             {perfil && (
               <span className="rounded-full bg-surface-strong px-2.5 py-1 text-xs font-medium text-ink-muted">
                 {perfil.rol === 'actual'
                   ? `Estudiante · Carnet ${perfil.carnet}`
-                  : 'Aspirante de nuevo ingreso'}
+                  : `Aspirante${perfil.via_ingreso ? ` · ${perfil.via_ingreso}` : ''}`}
               </span>
             )}
           </div>

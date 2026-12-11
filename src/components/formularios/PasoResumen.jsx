@@ -22,7 +22,7 @@ export default function PasoResumen({ proveedor, inmueble, unidades, catalogos }
         <h2 className="text-h3 text-unimet-blue">4. Revisión antes de enviar</h2>
         <p className="mt-1 text-sm text-ink-muted">
           Verifica que los datos estén correctos. Al enviar, tus unidades quedarán en estado{' '}
-          <strong>pendiente</strong> hasta que el equipo de la DDBE las verifique y apruebe.
+          <strong>pendiente</strong> hasta que el equipo de RESIMET las verifique y apruebe.
         </p>
       </div>
 
@@ -79,7 +79,10 @@ export default function PasoResumen({ proveedor, inmueble, unidades, catalogos }
           </div>
           <div className="sm:col-span-2">
             <dt className="text-xs text-ink-subtle">Formas de pago</dt>
-            <dd className="font-medium text-ink">{pagosSeleccionados.join(', ')}</dd>
+            <dd className="font-medium text-ink">
+              {pagosSeleccionados.join(', ')}
+              {inmueble.otras_formas_pago ? ` (${inmueble.otras_formas_pago})` : ''}
+            </dd>
           </div>
         </dl>
       </div>

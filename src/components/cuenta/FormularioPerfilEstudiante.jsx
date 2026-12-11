@@ -1,5 +1,6 @@
 import { useState } from 'react';
-import { CircleCheck, GraduationCap, Save, UserCheck } from 'lucide-react';
+import { CalendarClock, CircleCheck, GraduationCap, Save, UserCheck } from 'lucide-react';
+import AyudaCampo from '../ui/AyudaCampo';
 import Button from '../ui/Button';
 import Card from '../ui/Card';
 import { supabase } from '../../lib/supabase';
@@ -40,10 +41,26 @@ const GENEROS = [
   { value: 'prefiero_no_decir', label: 'Prefiero no decir' },
 ];
 
+const VIAS_INGRESO = [
+  { value: 'PDU', label: 'PDU (Prueba Diagnóstica de Ubicación)' },
+  { value: 'CPES', label: 'CPES (Curso de Preparación para Estudios Superiores)' },
+  { value: 'BI', label: 'BI (Bachillerato Internacional)' },
+  { value: 'Extension', label: 'Extensión / Convenio' },
+];
+
 const CAMPO =
   'block min-h-11 w-full rounded-control border border-line bg-white px-3.5 py-2.5 text-[0.9375rem] text-ink ' +
   'placeholder:text-ink-subtle transition-colors hover:border-ink-subtle/60 ' +
   'focus-visible:border-unimet-blue focus-visible:outline-2 focus-visible:outline-offset-1 focus-visible:outline-unimet-blue/30';
+
+function esFechaMuyLejana(iso) {
+  if (!iso) return false;
+  const objetivo = new Date(`${iso}T00:00:00`);
+  if (Number.isNaN(objetivo.getTime())) return false;
+  const limite = new Date();
+  limite.setMonth(limite.getMonth() + 6);
+  return objetivo > limite;
+}
 
 export default function FormularioPerfilEstudiante({
   user,
@@ -60,7 +77,8 @@ export default function FormularioPerfilEstudiante({
     rol: perfilInicial?.rol || (esCorreoUnimet ? 'actual' : 'aspirante'),
     carnet: perfilInicial?.carnet || '',
     cedula: perfilInicial?.cedula || '',
-    comprobante_admision: perfilInicial?.comprobante_admision || '',
+    via_ingreso: perfilInicial?.via_ingreso || '',
+    fecha_probable_ingreso: perfilInicial?.fecha_probable_ingreso || '',
     nombres: perfilInicial?.nombres || user?.user_metadata?.given_name || '',
     apellidos: perfilInicial?.apellidos || user?.user_metadata?.family_name || '',
     telefono: perfilInicial?.telefono || '',
@@ -74,6 +92,7 @@ export default function FormularioPerfilEstudiante({
   const [errorServidor, setErrorServidor] = useState('');
 
   const esActual = datos.rol === 'actual';
+  const fechaLejana = !esActual && esFechaMuyLejana(datos.fecha_probable_ingreso);
 
   const cambiar = (campo) => (e) => setDatos((prev) => ({ ...prev, [campo]: e.target.value }));
 
@@ -91,8 +110,17 @@ export default function FormularioPerfilEstudiante({
       if (!datos.carnet.trim() || datos.carnet.trim().length < 6) {
         errs.carnet = 'Ingresa tu número de carnet UNIMET (mínimo 6 caracteres).';
       }
-    } else if (!datos.cedula.trim() && !datos.comprobante_admision.trim()) {
-      errs.aspirante = 'Indica tu cédula o tu número de comprobante de admisión.';
+    } else {
+      const cedLimpia = datos.cedula.replace(/[.\-\s]/g, '');
+      if (!/^\d{6,10}$/.test(cedLimpia)) {
+        errs.cedula = 'Ingresa tu número de cédula sin puntos (6 a 10 dígitos).';
+      }
+      if (!datos.via_ingreso) {
+        errs.via_ingreso = 'Selecciona tu vía de ingreso a la UNIMET (PDU, CPES, BI o Extensión).';
+      }
+      if (!datos.fecha_probable_ingreso) {
+        errs.fecha_probable_ingreso = 'Indica tu fecha probable de inicio de estudios.';
+      }
     }
 
     if (datos.telefono.trim() && !/^[+\d][\d\s()-]{6,18}$/.test(datos.telefono.trim())) {
@@ -125,8 +153,10 @@ export default function FormularioPerfilEstudiante({
       rol: datos.rol,
       carnet: esActual ? datos.carnet.trim() : null,
       cedula: !esActual && datos.cedula.trim() ? datos.cedula.replace(/[.\-\s]/g, '') : null,
-      comprobante_admision:
-        !esActual && datos.comprobante_admision.trim() ? datos.comprobante_admision.trim() : null,
+      via_ingreso: !esActual && datos.via_ingreso ? datos.via_ingreso : null,
+      fecha_probable_ingreso:
+        !esActual && datos.fecha_probable_ingreso ? datos.fecha_probable_ingreso : null,
+      comprobante_admision: null,
       nombres: datos.nombres.trim(),
       apellidos: datos.apellidos.trim(),
       telefono: datos.telefono.trim() || null,
@@ -189,8 +219,9 @@ export default function FormularioPerfilEstudiante({
             {esEdicion ? 'Tu perfil estudiantil' : 'Completa tu perfil en RESIMET'}
           </h2>
           <p className="mt-2 text-sm text-ink-muted">
-            Solo llenas estos datos una vez. Con tu perfil activo podrás guardar favoritos, enviar
-            consultas a RESIMET, registrar solicitudes de búsqueda y reportar incidencias.
+            Solo llenas estos datos una vez. Con tu perfil activo podrás solicitar residencias,
+            guardar favoritos, enviar consultas a RESIMET, registrar solicitudes de búsqueda y
+            reportar incidencias.
           </p>
         </div>
 
@@ -199,7 +230,7 @@ export default function FormularioPerfilEstudiante({
             <CircleCheck aria-hidden="true" className="size-4" />
             {esCorreoUnimet
               ? 'Verificación automática UNIMET'
-              : 'Correo externo (verificación DDBE)'}
+              : 'Correo externo (verificación RESIMET)'}
           </span>
         </div>
       </div>
@@ -245,18 +276,23 @@ export default function FormularioPerfilEstudiante({
               <div>
                 <p className="font-semibold text-ink">Aspirante de nuevo ingreso</p>
                 <p className="mt-0.5 text-xs text-ink-muted">
-                  Estás en proceso de ingreso o recién admitido. Usa tu cédula o comprobante.
+                  Estás por iniciar estudios en la UNIMET (PDU, CPES, BI o Extensión).
                 </p>
               </div>
             </button>
           </div>
         </div>
 
-        {/* Documento según el rol */}
+        {/* Documento y vía de ingreso según el rol */}
         {esActual ? (
           <div className="max-w-sm">
             <label htmlFor="est-carnet" className="mb-1.5 block text-sm font-semibold text-ink">
               Número de carnet UNIMET *
+              <AyudaCampo
+                titulo="Carnet UNIMET"
+                ejemplos={['20231110456', '20241120123']}
+                nota="Es el código numérico de 11 dígitos que aparece en tu carnet estudiantil o portal académico."
+              />
             </label>
             <input
               id="est-carnet"
@@ -270,37 +306,104 @@ export default function FormularioPerfilEstudiante({
             {errores.carnet && <p className="mt-1 text-xs text-red-600">{errores.carnet}</p>}
           </div>
         ) : (
-          <div className="grid gap-4 sm:grid-cols-2">
-            <div>
-              <label htmlFor="est-cedula" className="mb-1.5 block text-sm font-semibold text-ink">
-                Cédula de identidad
-              </label>
-              <input
-                id="est-cedula"
-                type="text"
-                maxLength={12}
-                placeholder="Ej. 30123456"
-                value={datos.cedula}
-                onChange={cambiar('cedula')}
-                className={CAMPO}
-              />
+          <div className="space-y-4">
+            <div className="grid gap-4 sm:grid-cols-3">
+              <div>
+                <label htmlFor="est-cedula" className="mb-1.5 block text-sm font-semibold text-ink">
+                  Cédula de identidad *
+                  <AyudaCampo
+                    titulo="Cédula sin puntos"
+                    ejemplos={['30123456', '31456789']}
+                    nota="Escribe solo los números, sin prefijo ni puntos."
+                  />
+                </label>
+                <input
+                  id="est-cedula"
+                  type="text"
+                  inputMode="numeric"
+                  maxLength={12}
+                  placeholder="Ej. 30123456"
+                  value={datos.cedula}
+                  onChange={cambiar('cedula')}
+                  className={CAMPO}
+                />
+                {errores.cedula && <p className="mt-1 text-xs text-red-600">{errores.cedula}</p>}
+              </div>
+
+              <div>
+                <label htmlFor="est-via" className="mb-1.5 block text-sm font-semibold text-ink">
+                  Vía de ingreso *
+                  <AyudaCampo
+                    titulo="Vías de ingreso UNIMET"
+                    ejemplos={[
+                      'PDU: Prueba Diagnóstica de Ubicación',
+                      'CPES: Curso de Preparación para Estudios Superiores',
+                      'BI: Bachillerato Internacional',
+                      'Extensión: Programas de extensión o convenios',
+                    ]}
+                  />
+                </label>
+                <select
+                  id="est-via"
+                  value={datos.via_ingreso}
+                  onChange={cambiar('via_ingreso')}
+                  className={`campo-select ${CAMPO}`}
+                >
+                  <option value="">Selecciona una vía…</option>
+                  {VIAS_INGRESO.map((v) => (
+                    <option key={v.value} value={v.value}>
+                      {v.label}
+                    </option>
+                  ))}
+                </select>
+                {errores.via_ingreso && (
+                  <p className="mt-1 text-xs text-red-600">{errores.via_ingreso}</p>
+                )}
+              </div>
+
+              <div>
+                <label
+                  htmlFor="est-fecha-ing"
+                  className="mb-1.5 block text-sm font-semibold text-ink"
+                >
+                  Fecha probable de ingreso *
+                  <AyudaCampo
+                    titulo="Fecha probable de ingreso"
+                    ejemplos={[
+                      'Inicio del trimestre de enero (ej. 12/01/2027)',
+                      'Inicio del trimestre de abril o septiembre',
+                    ]}
+                    nota="Ayuda a RESIMET a orientarte según lapsos viables de disponibilidad."
+                  />
+                </label>
+                <input
+                  id="est-fecha-ing"
+                  type="date"
+                  value={datos.fecha_probable_ingreso}
+                  onChange={cambiar('fecha_probable_ingreso')}
+                  className={CAMPO}
+                />
+                {errores.fecha_probable_ingreso && (
+                  <p className="mt-1 text-xs text-red-600">{errores.fecha_probable_ingreso}</p>
+                )}
+              </div>
             </div>
-            <div>
-              <label htmlFor="est-comp" className="mb-1.5 block text-sm font-semibold text-ink">
-                Número de comprobante de admisión
-              </label>
-              <input
-                id="est-comp"
-                type="text"
-                maxLength={30}
-                placeholder="Si ya cuentas con tu comprobante"
-                value={datos.comprobante_admision}
-                onChange={cambiar('comprobante_admision')}
-                className={CAMPO}
-              />
-            </div>
-            {errores.aspirante && (
-              <p className="text-xs text-red-600 sm:col-span-2">{errores.aspirante}</p>
+
+            {fechaLejana && (
+              <div
+                role="status"
+                className="flex items-start gap-2.5 rounded-control border border-unimet-orange-100 bg-unimet-orange-50/70 p-3.5 text-xs text-ink"
+              >
+                <CalendarClock
+                  aria-hidden="true"
+                  className="mt-0.5 size-4 shrink-0 text-unimet-orange-ink"
+                />
+                <span>
+                  Tu fecha estimada de ingreso es a más de 6 meses. Puedes explorar el catálogo como
+                  referencia, pero ten en cuenta que la disponibilidad real y los precios suelen
+                  confirmarse entre 1 y 2 meses antes del inicio del trimestre.
+                </span>
+              </div>
             )}
           </div>
         )}
@@ -342,6 +445,10 @@ export default function FormularioPerfilEstudiante({
           <div>
             <label htmlFor="est-tel" className="mb-1.5 block text-sm font-semibold text-ink">
               Teléfono móvil
+              <AyudaCampo
+                titulo="Teléfono de contacto"
+                ejemplos={['0414-1234567', '+58 412 5551234']}
+              />
             </label>
             <input
               id="est-tel"
@@ -363,7 +470,7 @@ export default function FormularioPerfilEstudiante({
               id="est-estado"
               value={datos.estado_procedencia}
               onChange={cambiar('estado_procedencia')}
-              className={CAMPO}
+              className={`campo-select ${CAMPO}`}
             >
               <option value="">Selecciona tu estado…</option>
               {ESTADOS_VENEZUELA.map((estado) => (
@@ -382,7 +489,7 @@ export default function FormularioPerfilEstudiante({
               id="est-genero"
               value={datos.genero}
               onChange={cambiar('genero')}
-              className={CAMPO}
+              className={`campo-select ${CAMPO}`}
             >
               {GENEROS.map((g) => (
                 <option key={g.value} value={g.value}>

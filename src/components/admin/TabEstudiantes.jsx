@@ -21,7 +21,18 @@ const FILTROS_ROL = [
   { value: 'actual', label: 'Estudiantes actuales' },
 ];
 
-export default function TabEstudiantes({ estudiantes = [], onRefrescar }) {
+const LABEL_VIA_INGRESO = {
+  PDU: 'PDU',
+  CPES: 'CPES',
+  BI: 'BI',
+  Extension: 'Extensión',
+};
+
+export default function TabEstudiantes({
+  estudiantes = [],
+  correosPorEstudiante = {},
+  onRefrescar,
+}) {
   const [filtroEstado, setFiltroEstado] = useState('pendientes');
   const [filtroRol, setFiltroRol] = useState('todos');
   const [busqueda, setBusqueda] = useState('');
@@ -44,8 +55,10 @@ export default function TabEstudiantes({ estudiantes = [], onRefrescar }) {
         est.apellidos,
         est.carnet,
         est.cedula,
+        est.via_ingreso,
         est.comprobante_admision,
         est.estado_procedencia,
+        correosPorEstudiante[est.id],
       ]
         .filter(Boolean)
         .join(' ')
@@ -156,7 +169,7 @@ export default function TabEstudiantes({ estudiantes = [], onRefrescar }) {
             <input
               id="est-adm-buscar"
               type="search"
-              placeholder="Nombre, carnet, cédula…"
+              placeholder="Nombre, correo, carnet, cédula o vía…"
               value={busqueda}
               onChange={(e) => setBusqueda(e.target.value)}
               className={`${CAMPO_INPUT} pl-10`}
@@ -222,6 +235,17 @@ export default function TabEstudiantes({ estudiantes = [], onRefrescar }) {
                     </p>
 
                     <div className="flex flex-wrap gap-x-4 gap-y-1 text-xs text-ink-muted">
+                      {correosPorEstudiante[est.id] && (
+                        <span>
+                          Correo:{' '}
+                          <a
+                            href={`mailto:${correosPorEstudiante[est.id]}`}
+                            className="font-semibold text-unimet-blue underline hover:text-unimet-orange-ink"
+                          >
+                            {correosPorEstudiante[est.id]}
+                          </a>
+                        </span>
+                      )}
                       {est.carnet && (
                         <span>
                           Carnet: <strong className="text-ink">{est.carnet}</strong>
@@ -230,6 +254,24 @@ export default function TabEstudiantes({ estudiantes = [], onRefrescar }) {
                       {est.cedula && (
                         <span>
                           Cédula: <strong className="text-ink">{est.cedula}</strong>
+                        </span>
+                      )}
+                      {est.via_ingreso && (
+                        <span>
+                          Vía de ingreso:{' '}
+                          <strong className="text-ink">
+                            {LABEL_VIA_INGRESO[est.via_ingreso] || est.via_ingreso}
+                          </strong>
+                        </span>
+                      )}
+                      {est.fecha_probable_ingreso && (
+                        <span>
+                          Ingreso estimado:{' '}
+                          <strong className="text-ink">
+                            {new Date(`${est.fecha_probable_ingreso}T12:00:00`).toLocaleDateString(
+                              'es-VE'
+                            )}
+                          </strong>
                         </span>
                       )}
                       {est.comprobante_admision && (

@@ -6,12 +6,13 @@ import {
   ExternalLink,
   History,
   Mail,
+  MessageCircle,
   Send,
   UserRound,
   X,
 } from 'lucide-react';
 import { CORREO_RESIDENCIAS } from '../../data/ddbe';
-import { enviarCorreoAdmin, metaEstadoGestion } from '../../lib/correos';
+import { construirEnlaceWhatsApp, enviarCorreoAdmin, metaEstadoGestion } from '../../lib/correos';
 import { supabase } from '../../lib/supabase';
 import Button from '../ui/Button';
 
@@ -213,7 +214,7 @@ export default function ModalCorreoResidente({ consultaId, onClose, onEnviado })
         tipo: 'aviso',
         mensaje:
           res.estado_envio === 'omitido_sin_resend'
-            ? 'El correo quedó guardado en la bitácora, pero aún falta configurar RESEND_API_KEY y el dominio DNS. Usa el botón "Abrir en mi correo" para enviarlo hoy mismo.'
+            ? 'El correo quedó guardado en la bitácora, pero aún falta configurar Resend (Plan A) o el puente gratuito de Google Apps Script (Plan B) en Supabase Secrets. Usa "Abrir en mi correo" o WhatsApp para enviarlo hoy mismo.'
             : res.error,
       });
       if (res.estado_envio === 'omitido_sin_resend') {
@@ -241,6 +242,12 @@ export default function ModalCorreoResidente({ consultaId, onClose, onEnviado })
   const prov = contexto?.proveedor;
   const historial = contexto?.historial_correos || [];
   const estadoMeta = metaEstadoGestion(contexto?.estado_gestion);
+
+  const enlaceWhatsAppEst = construirEnlaceWhatsApp(est?.telefono, cuerpo);
+  const enlaceWhatsAppProv = construirEnlaceWhatsApp(
+    prov?.telefono_movil,
+    `Hola ${prov?.nombre || ''}, le escribimos del equipo RESIMET (DDBE · UNIMET) en relación con su residencia ${uni?.codigo || ''} por una solicitud estudiantil (${contexto?.ticket_codigo || ''}).`
+  );
 
   return (
     <div
@@ -350,6 +357,20 @@ export default function ModalCorreoResidente({ consultaId, onClose, onEnviado })
                           <p>
                             Móvil: <strong className="text-ink">{prov.telefono_movil}</strong>
                             {prov.telefono_local ? ` · Local: ${prov.telefono_local}` : ''}
+                            {enlaceWhatsAppProv && (
+                              <>
+                                {' · '}
+                                <a
+                                  href={enlaceWhatsAppProv}
+                                  target="_blank"
+                                  rel="noreferrer"
+                                  className="inline-flex items-center gap-1 font-semibold text-emerald-700 underline hover:text-emerald-800"
+                                >
+                                  <MessageCircle aria-hidden="true" className="size-3.5" />
+                                  WhatsApp
+                                </a>
+                              </>
+                            )}
                           </p>
                           <p>
                             Correo: <strong className="text-ink">{prov.correo}</strong>
@@ -485,6 +506,18 @@ export default function ModalCorreoResidente({ consultaId, onClose, onEnviado })
                       Abrir en mi correo (mailto:)
                       <ExternalLink aria-hidden="true" className="size-3.5" />
                     </a>
+                    {enlaceWhatsAppEst && (
+                      <a
+                        href={enlaceWhatsAppEst}
+                        target="_blank"
+                        rel="noreferrer"
+                        className="inline-flex min-h-11 items-center gap-2 rounded-control border border-emerald-300 bg-emerald-50 px-4 py-2 text-sm font-semibold text-emerald-800 transition-colors hover:bg-emerald-100"
+                      >
+                        <MessageCircle aria-hidden="true" className="size-4" />
+                        WhatsApp al estudiante
+                        <ExternalLink aria-hidden="true" className="size-3.5" />
+                      </a>
+                    )}
                   </div>
 
                   <Button type="button" variant="outline" onClick={onClose}>

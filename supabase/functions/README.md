@@ -13,14 +13,46 @@ Este directorio contiene las 4 Supabase Edge Functions que implementan el motor 
 
 Todas las funciones comparten [`_shared/correo.ts`](_shared/correo.ts):
 
-- Plantilla HTML institucional UNIMET/RESIMET con escape contra XSS.
-- `Reply-To` institucional hacia `residenciasestudiantiles@unimet.edu.ve`.
+- **Dos transportes soportados automáticamente (prioridad Plan A → Plan B):**
+  1. **Plan A — Resend API** (`RESEND_API_KEY` + `RESEND_FROM_EMAIL`): ideal cuando CETIC configure el DNS `SPF/DKIM/DMARC` para `resimet.unimet.edu.ve` (o un dominio propio económico).
+  2. **Plan B gratuito (\$0, sin esperar a CETIC) — Puente Google Apps Script** (`GAS_RELAY_URL` + `GAS_RELAY_SECRET`): envía directamente desde la cuenta oficial `residenciasestudiantiles@unimet.edu.ve` en Google Workspace (~1.500 correos/día, firmado con SPF/DKIM oficial de `unimet.edu.ve` y copia en _Enviados_). Ver [`google-apps-script/resimet-correo-relay.gs`](google-apps-script/resimet-correo-relay.gs).
+- Plantilla HTML institucional UNIMET/RESIMET con escape contra XSS y `Reply-To` hacia `residenciasestudiantiles@unimet.edu.ve`.
 - Auditoría inmutable de cada intento en `public.bitacora_correo` (solo lectura/escritura para administradores vía RLS).
-- **Degradación segura:** si `RESEND_API_KEY` o `RESEND_FROM_EMAIL` aún no están configurados, el sistema registra el intento como `omitido_sin_resend` sin romper el flujo de la aplicación, y el modal de `/admin` ofrece el botón alternativo `Abrir en mi correo (mailto:)`.
+- **Degradación segura:** si aún no existe ningún transporte configurado, el sistema registra el intento como `omitido_sin_resend` sin romper el flujo, y `/admin` ofrece botones inmediatos `Abrir en mi correo (mailto:)` y `WhatsApp 1-clic`.
 
 ---
 
-## Lista de activación cuando CETIC configure el DNS
+## Plan B gratuito (\$0 · Activación inmediata SIN esperar DNS de CETIC)
+
+Si CETIC aún no configura los registros DNS, puedes activar **todos los 10 disparadores + el modal de envío directo** hoy mismo enviando desde la cuenta oficial de Google Workspace `residenciasestudiantiles@unimet.edu.ve`:
+
+1. Inicia sesión en [script.google.com](https://script.google.com) con `residenciasestudiantiles@unimet.edu.ve`.
+2. Crea un proyecto nuevo (ej. `RESIMET Correo Relay`) y pega completo el contenido de [`google-apps-script/resimet-correo-relay.gs`](google-apps-script/resimet-correo-relay.gs).
+3. En **Configuración del proyecto → Propiedades de la secuencia de comandos**, agrega:
+   - `GAS_RELAY_SECRET` = `<clave-aleatoria-de-32+-caracteres>`
+4. Ejecuta una vez `verificarConfiguracionLocal` desde el editor para autorizar los permisos de `MailApp`.
+5. Pulsa **Implementar → Nueva implementación → Aplicación web**:
+   - **Ejecutar como:** `Yo (residenciasestudiantiles@unimet.edu.ve)`
+   - **Quién tiene acceso:** `Cualquier persona` _(la seguridad se valida en cada POST mediante `GAS_RELAY_SECRET` en tiempo constante)_.
+6. Copia la URL `/exec` y carga los secretos en Supabase (sin definir `RESEND_API_KEY`):
+
+```bash
+supabase secrets set \
+  GAS_RELAY_URL="https://script.google.com/macros/s/REEMPLAZAR/exec" \
+  GAS_RELAY_SECRET="<la-misma-clave-aleatoria>" \
+  RESEND_REPLY_TO="residenciasestudiantiles@unimet.edu.ve" \
+  RESIMET_ADMIN_EMAIL="residenciasestudiantiles@unimet.edu.ve" \
+  APP_URL="https://resimet.vercel.app" \
+  MOTOR_CORREOS_SECRET="<secreto-aleatorio-largo>" \
+  NOTIFICAR_WEBHOOK_SECRET="<secreto-aleatorio-largo>" \
+  VIGENCIA_CRON_SECRET="<secreto-aleatorio-largo>"
+```
+
+7. Despliega las 4 Edge Functions (ver paso 4 abajo). Cuando más adelante CETIC entregue el DNS y cargues `RESEND_API_KEY` + `RESEND_FROM_EMAIL`, el motor cambiará automáticamente a Resend sin modificar código.
+
+---
+
+## Plan A: Lista de activación cuando CETIC configure el DNS (Resend)
 
 ### 1. Ejecutar la migración SQL `007` en Supabase
 

@@ -2,8 +2,10 @@
 // RESIMET — Módulo compartido de correos transaccionales (Supabase Edge Functions)
 //
 // Centraliza:
-//   - Envío vía Resend API (respetando Reply-To institucional de la DDBE).
-//   - Degradación controlada cuando aún no existe RESEND_API_KEY / DNS verificado:
+//   - Envío vía Resend API (Plan A, cuando CETIC entregue DNS SPF/DKIM/DMARC).
+//   - Envío alternativo vía Google Apps Script Web App desde la cuenta oficial
+//     `residenciasestudiantiles@unimet.edu.ve` (Plan B gratuito, sin esperar DNS).
+//   - Degradación controlada cuando aún no existe ningún transporte configurado:
 //     registra en `public.bitacora_correo` como `omitido_sin_resend` sin romper el flujo.
 //   - Plantilla HTML institucional UNIMET/RESIMET con escape seguro contra XSS.
 //   - Verificación de JWT de administrador o estudiante autenticado.
@@ -288,7 +290,45 @@ export interface ParametrosEnvioCorreo {
 export interface ResultadoEnvioCorreo {
   enviado: boolean;
   estado: 'enviado' | 'omitido_sin_resend' | 'error';
+  transporte?: 'resend' | 'google_apps_script' | 'ninguno';
   error?: string;
+}
+
+async function enviarViaGoogleAppsScript(opts: {
+  relayUrl: string;
+  relaySecret: string;
+  para: string;
+  cc: string[];
+  replyTo: string;
+  asunto: string;
+  texto: string;
+  html: string;
+}): Promise<{ ok: boolean; error?: string }> {
+  const resp = await fetch(opts.relayUrl, {
+    method: 'POST',
+    headers: { 'Content-Type': 'application/json' },
+    redirect: 'follow',
+    body: JSON.stringify({
+      secret: opts.relaySecret,
+      to: opts.para,
+      cc: opts.cc.join(','),
+      replyTo: opts.replyTo,
+      subject: opts.asunto,
+      text: opts.texto,
+      html: opts.html,
+      senderName: 'RESIMET · UNIMET',
+    }),
+  });
+
+  if (!resp.ok) {
+    return { ok: false, error: `Google Apps Script respondió HTTP ${resp.status}` };
+  }
+
+  const data = (await resp.json().catch(() => null)) as { ok?: boolean; error?: string } | null;
+  if (!data || data.ok !== true) {
+    return { ok: false, error: data?.error || 'Respuesta inválida de Google Apps Script' };
+  }
+  return { ok: true };
 }
 
 export async function enviarCorreoResimet(
@@ -296,12 +336,19 @@ export async function enviarCorreoResimet(
 ): Promise<ResultadoEnvioCorreo> {
   const apiKey = Deno.env.get('RESEND_API_KEY')?.trim();
   const from = Deno.env.get('RESEND_FROM_EMAIL')?.trim();
+  const gasUrl = Deno.env.get('GAS_RELAY_URL')?.trim();
+  const gasSecret = Deno.env.get('GAS_RELAY_SECRET')?.trim();
+
   const ccLimpio = (params.cc || [])
     .map((c) => c.trim().toLowerCase())
     .filter((c) => /^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(c));
   const ccTexto = ccLimpio.length > 0 ? ccLimpio.join(', ') : null;
+  const replyToFinal = params.replyTo || obtenerReplyTo();
 
-  if (!apiKey || !from) {
+  const usaResend = Boolean(apiKey && from);
+  const usaGas = !usaResend && Boolean(gasUrl && gasSecret && /^https:\/\//i.test(gasUrl));
+
+  if (!usaResend && !usaGas) {
     await registrarBitacoraCorreo({
       disparador: params.disparador,
       entidadTipo: params.entidadTipo,
@@ -313,21 +360,75 @@ export async function enviarCorreoResimet(
       cuerpoTexto: params.texto,
       plantilla: params.plantilla || 'automatico',
       estadoEnvio: 'omitido_sin_resend',
-      detalleError: 'RESEND_API_KEY o RESEND_FROM_EMAIL no configurados en Supabase Secrets',
+      detalleError:
+        'Sin transporte configurado (faltan RESEND_API_KEY/RESEND_FROM_EMAIL o GAS_RELAY_URL/GAS_RELAY_SECRET)',
       enviadoPor: params.enviadoPor,
     });
     return {
       enviado: false,
       estado: 'omitido_sin_resend',
-      error: 'Resend aún no está configurado en los secretos del proyecto',
+      transporte: 'ninguno',
+      error: 'Aún no está configurado Resend ni el puente gratuito de Google Apps Script',
     };
   }
 
   try {
+    if (usaGas && gasUrl && gasSecret) {
+      const resGas = await enviarViaGoogleAppsScript({
+        relayUrl: gasUrl,
+        relaySecret: gasSecret,
+        para: params.para,
+        cc: ccLimpio,
+        replyTo: replyToFinal,
+        asunto: params.asunto,
+        texto: params.texto,
+        html: params.html,
+      });
+
+      if (!resGas.ok) {
+        const detalle = resGas.error || 'Fallo en Google Apps Script';
+        await registrarBitacoraCorreo({
+          disparador: params.disparador,
+          entidadTipo: params.entidadTipo,
+          entidadId: params.entidadId,
+          destinatarioTipo: params.destinatarioTipo,
+          destinatarioCorreo: params.para,
+          ccCorreo: ccTexto,
+          asunto: params.asunto,
+          cuerpoTexto: params.texto,
+          plantilla: params.plantilla || 'automatico',
+          estadoEnvio: 'error',
+          detalleError: detalle,
+          enviadoPor: params.enviadoPor,
+        });
+        return {
+          enviado: false,
+          estado: 'error',
+          transporte: 'google_apps_script',
+          error: detalle,
+        };
+      }
+
+      await registrarBitacoraCorreo({
+        disparador: params.disparador,
+        entidadTipo: params.entidadTipo,
+        entidadId: params.entidadId,
+        destinatarioTipo: params.destinatarioTipo,
+        destinatarioCorreo: params.para,
+        ccCorreo: ccTexto,
+        asunto: params.asunto,
+        cuerpoTexto: params.texto,
+        plantilla: params.plantilla || 'automatico',
+        estadoEnvio: 'enviado',
+        enviadoPor: params.enviadoPor,
+      });
+      return { enviado: true, estado: 'enviado', transporte: 'google_apps_script' };
+    }
+
     const body: Record<string, unknown> = {
       from,
       to: [params.para],
-      reply_to: params.replyTo || obtenerReplyTo(),
+      reply_to: replyToFinal,
       subject: params.asunto,
       text: params.texto,
       html: params.html,
@@ -361,7 +462,7 @@ export async function enviarCorreoResimet(
         detalleError: detalle,
         enviadoPor: params.enviadoPor,
       });
-      return { enviado: false, estado: 'error', error: detalle };
+      return { enviado: false, estado: 'error', transporte: 'resend', error: detalle };
     }
 
     await registrarBitacoraCorreo({
@@ -377,7 +478,7 @@ export async function enviarCorreoResimet(
       estadoEnvio: 'enviado',
       enviadoPor: params.enviadoPor,
     });
-    return { enviado: true, estado: 'enviado' };
+    return { enviado: true, estado: 'enviado', transporte: 'resend' };
   } catch (err) {
     const detalle = err instanceof Error ? err.message : 'Error de red enviando correo';
     await registrarBitacoraCorreo({
@@ -394,6 +495,11 @@ export async function enviarCorreoResimet(
       detalleError: detalle,
       enviadoPor: params.enviadoPor,
     });
-    return { enviado: false, estado: 'error', error: detalle };
+    return {
+      enviado: false,
+      estado: 'error',
+      transporte: usaGas ? 'google_apps_script' : 'resend',
+      error: detalle,
+    };
   }
 }

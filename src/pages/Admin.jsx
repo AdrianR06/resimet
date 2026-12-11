@@ -104,7 +104,7 @@ export default function Admin() {
       supabase
         .from('solicitud_busqueda')
         .select(
-          'id, estudiante_id, zona_id, presupuesto_max, comentarios, estado, creado_en, zona ( id, nombre, municipio ), solicitud_zona_preferida ( prioridad, zona ( id, nombre ) ), solicitud_tipo_alojamiento ( tipo_unidad ), estudiante ( nombres, apellidos, carnet, rol, verificado )'
+          'id, estudiante_id, zona_id, presupuesto_max, comentarios, estado, creado_en, zona!zona_id ( id, nombre, municipio ), solicitud_zona_preferida ( prioridad, zona ( id, nombre ) ), solicitud_tipo_alojamiento ( tipo_unidad ), estudiante ( nombres, apellidos, carnet, rol, verificado )'
         )
         .order('creado_en', { ascending: false }),
       supabase

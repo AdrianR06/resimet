@@ -1,4 +1,4 @@
-name: Vigencia mensual de residencias (30d + 5d)
+name: Vigencia mensual de residencias (30d + 7d)
 
 on:
   schedule:

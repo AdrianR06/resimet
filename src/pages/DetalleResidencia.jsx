@@ -4,6 +4,8 @@ import {
   ArrowLeft,
   Bath,
   Check,
+  Home,
+  Info,
   MapPin,
   RotateCcw,
   SearchX,
@@ -33,6 +35,17 @@ function formatoFecha(iso) {
     month: 'long',
     year: 'numeric',
   }).format(new Date(a, m - 1, d));
+}
+
+function formatoFechaTimestamp(iso) {
+  if (!iso) return null;
+  const d = new Date(iso);
+  if (Number.isNaN(d.getTime())) return null;
+  return new Intl.DateTimeFormat('es-VE', {
+    day: 'numeric',
+    month: 'short',
+    year: 'numeric',
+  }).format(d);
 }
 
 function VolverAlCatalogo() {
@@ -261,14 +274,38 @@ export default function DetalleResidencia() {
                 <Users aria-hidden="true" strokeWidth={1.5} className="size-4 text-ink-subtle" />
                 {u.capacidad === 1 ? '1 persona' : `Hasta ${u.capacidad} personas`} ·{' '}
                 {etiquetaSexo(u.sexoAceptado)}
+                {typeof u.cuposDisponibles === 'number' && (
+                  <span className="ml-auto rounded-full bg-unimet-blue-50 px-2 py-0.5 text-xs font-semibold text-unimet-blue tabular-nums">
+                    {u.cuposDisponibles === 1 ? '1 cupo' : `${u.cuposDisponibles} cupos`}
+                  </span>
+                )}
               </li>
               <li className="flex items-center gap-2.5">
                 <Bath aria-hidden="true" strokeWidth={1.5} className="size-4 text-ink-subtle" />
                 {u.banoPrivado ? 'Baño privado' : 'Baño compartido'}
               </li>
-              <li className="flex items-center gap-2.5 font-medium text-unimet-blue">
-                <ShieldCheck aria-hidden="true" strokeWidth={1.5} className="size-4" />
-                Verificada por la DDBE
+              {typeof u.responsableReside === 'boolean' && (
+                <li className="flex items-center gap-2.5">
+                  <Home aria-hidden="true" strokeWidth={1.5} className="size-4 text-ink-subtle" />
+                  {u.responsableReside
+                    ? 'El responsable reside en el inmueble'
+                    : 'El responsable no reside en el inmueble'}
+                </li>
+              )}
+              <li className="flex items-start gap-2.5 font-medium text-unimet-blue">
+                <ShieldCheck
+                  aria-hidden="true"
+                  strokeWidth={1.5}
+                  className="mt-0.5 size-4 shrink-0"
+                />
+                <span>
+                  Verificada por la DDBE
+                  {formatoFechaTimestamp(u.ultimaActualizacion) && (
+                    <span className="block text-xs font-normal text-ink-subtle">
+                      Última confirmación: {formatoFechaTimestamp(u.ultimaActualizacion)}
+                    </span>
+                  )}
+                </span>
               </li>
             </ul>
 
@@ -309,6 +346,21 @@ export default function DetalleResidencia() {
 
           <Seccion titulo="Servicios del inmueble">
             <ListaConCheck items={u.servicios} vacio="El proveedor no indicó servicios." />
+            {u.problemasServicios && (
+              <div className="mt-5 flex items-start gap-2.5 rounded-control border border-unimet-blue-100 bg-unimet-blue-50/70 p-4 text-sm text-ink">
+                <Info
+                  aria-hidden="true"
+                  strokeWidth={1.75}
+                  className="mt-0.5 size-4 shrink-0 text-unimet-blue"
+                />
+                <div>
+                  <p className="font-semibold text-unimet-blue">
+                    Reporte transparente sobre servicios básicos
+                  </p>
+                  <p className="mt-1 text-ink-muted">{u.problemasServicios}</p>
+                </div>
+              </div>
+            )}
           </Seccion>
 
           <Seccion titulo="Comodidades de la unidad">
@@ -317,6 +369,11 @@ export default function DetalleResidencia() {
 
           <Seccion titulo="Formas de pago">
             <ListaConCheck items={u.formasPago} vacio="A convenir con el proveedor." />
+            {u.otrasFormasPago && (
+              <p className="mt-3 text-sm text-ink-muted">
+                <strong className="text-ink">Otras formas aceptadas:</strong> {u.otrasFormasPago}
+              </p>
+            )}
           </Seccion>
 
           {u.convivencia && (

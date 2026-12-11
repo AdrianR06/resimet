@@ -7,11 +7,13 @@ import {
   RefreshCw,
   Search,
   ShieldAlert,
+  ShieldCheck,
   SlidersHorizontal,
   UserCheck,
   UserRound,
 } from 'lucide-react';
 import { useAuth } from '../context/useAuth';
+import { ESTADOS_VISIBLES_CATALOGO } from '../data/estadosUnidad';
 import { supabase } from '../lib/supabase';
 import Button from '../components/ui/Button';
 import Card from '../components/ui/Card';
@@ -22,15 +24,17 @@ import TabBandejas from '../components/admin/TabBandejas';
 import TabSolicitudes from '../components/admin/TabSolicitudes';
 import TabCatalogos from '../components/admin/TabCatalogos';
 import TabEstudiantes from '../components/admin/TabEstudiantes';
+import TabAdministradores from '../components/admin/TabAdministradores';
 
 const SELECT_UNIDADES_ADMIN = `
-  id, codigo, titulo, descripcion, tipo_unidad, capacidad, bano_privado,
+  id, codigo, titulo, descripcion, tipo_unidad, capacidad, cupos_disponibles, bano_privado,
   sexo_aceptado, precio_mensual, meses_deposito, meses_adelantados,
   duracion_contrato_meses, disponible_desde, estado, creado_en, actualizado_en,
-  fecha_ultima_confirmacion, aviso_vigencia_enviado_en,
+  fecha_aprobacion_publicacion, fecha_ultima_confirmacion, aviso_vigencia_enviado_en,
   imagen ( orden, ruta, es_portada ),
   unidad_comodidad ( comodidad ( id, nombre ) ),
   revision ( id, fecha, decision, motivo ),
+  inspeccion ( id, fecha_visita, nombre_inspector, cupos_verificados, observaciones, resultado, creado_en ),
   baja ( id, fecha, motivo, alquilada_a_unimet, comentario ),
   inmueble (
     id, tipo_inmueble, direccion, punto_referencia, responsable_reside,
@@ -62,6 +66,7 @@ export default function Admin() {
   const [estudiantes, setEstudiantes] = useState([]);
   const [correosPorEstudiante, setCorreosPorEstudiante] = useState({});
   const [actualizacionesPendientes, setActualizacionesPendientes] = useState([]);
+  const [administradores, setAdministradores] = useState([]);
   const [cargandoDatos, setCargandoDatos] = useState(false);
   const [errorCarga, setErrorCarga] = useState('');
 
@@ -83,6 +88,7 @@ export default function Admin() {
       estudiantesRes,
       correosRes,
       actualizacionesRes,
+      adminsRes,
     ] = await Promise.all([
       supabase
         .from('unidad')
@@ -129,6 +135,7 @@ export default function Admin() {
         )
         .eq('estado', 'pendiente')
         .order('creado_en', { ascending: false }),
+      supabase.rpc('listar_administradores'),
     ]);
 
     const err =
@@ -144,7 +151,7 @@ export default function Admin() {
       estudiantesRes.error;
     if (err) {
       setErrorCarga(
-        `Error al cargar el panel de administración: ${err.message}. Si acabas de actualizar el proyecto, asegúrate de haber ejecutado la migración 004_mejoras_finales.sql en Supabase.`
+        `Error al cargar el panel de administración: ${err.message}. Asegúrate de haber ejecutado las migraciones 004, 005 y 006 en Supabase.`
       );
     } else {
       setUnidades(unidadesRes.data || []);
@@ -168,6 +175,7 @@ export default function Admin() {
       }
       setCorreosPorEstudiante(mapaCorreos);
       setActualizacionesPendientes(!actualizacionesRes.error ? actualizacionesRes.data || [] : []);
+      setAdministradores(!adminsRes.error && Array.isArray(adminsRes.data) ? adminsRes.data : []);
     }
 
     setCargandoDatos(false);
@@ -229,7 +237,10 @@ export default function Admin() {
   }
 
   const totalPendientes = unidades.filter((u) => u.estado === 'pendiente').length;
-  const totalAprobadas = unidades.filter((u) => u.estado === 'aprobada').length;
+  const totalInspeccion = unidades.filter((u) => u.estado === 'aprobada_inspeccion').length;
+  const totalPublicas = unidades.filter(
+    (u) => ESTADOS_VISIBLES_CATALOGO.includes(u.estado) && (u.cupos_disponibles ?? 1) > 0
+  ).length;
   const totalBandejaNueva =
     mensajes.filter((m) => m.estado === 'nuevo').length +
     consultas.filter((c) => c.estado === 'nuevo').length;
@@ -241,14 +252,14 @@ export default function Admin() {
   const pestanas = [
     {
       id: 'postulaciones',
-      label: 'Postulaciones y cambios',
-      count: totalPendientes + actualizacionesPendientes.length,
+      label: 'Revisión e inspección',
+      count: totalPendientes + totalInspeccion + actualizacionesPendientes.length,
       icon: ClipboardCheck,
     },
     {
       id: 'unidades',
-      label: 'Unidades gestionadas',
-      count: unidades.length - totalPendientes,
+      label: 'Data Catálogo',
+      count: unidades.length,
       icon: Building2,
     },
     {
@@ -275,6 +286,12 @@ export default function Admin() {
       count: totalEstudiantesPendientes,
       icon: UserCheck,
     },
+    {
+      id: 'administradores',
+      label: 'Equipo Admin',
+      count: administradores.length,
+      icon: ShieldCheck,
+    },
   ];
 
   return (
@@ -300,14 +317,14 @@ export default function Admin() {
       {/* Indicadores rápidos */}
       <div className="entrada grid gap-3 sm:grid-cols-2 lg:grid-cols-4">
         <Card className="border border-line p-4">
-          <p className="text-xs font-medium text-ink-subtle">Postulaciones / cambios pendientes</p>
+          <p className="text-xs font-medium text-ink-subtle">Revisión / inspección / cambios</p>
           <p className="mt-1 text-2xl font-bold tabular-nums text-unimet-orange-ink">
-            {totalPendientes + actualizacionesPendientes.length}
+            {totalPendientes + totalInspeccion + actualizacionesPendientes.length}
           </p>
         </Card>
         <Card className="border border-line p-4">
-          <p className="text-xs font-medium text-ink-subtle">Activas en catálogo</p>
-          <p className="mt-1 text-2xl font-bold tabular-nums text-emerald-700">{totalAprobadas}</p>
+          <p className="text-xs font-medium text-ink-subtle">Visibles en catálogo</p>
+          <p className="mt-1 text-2xl font-bold tabular-nums text-emerald-700">{totalPublicas}</p>
         </Card>
         <Card className="border border-line p-4">
           <p className="text-xs font-medium text-ink-subtle">Mensajes y consultas nuevas</p>
@@ -376,7 +393,16 @@ export default function Admin() {
             <TabPostulaciones
               unidades={unidades}
               actualizacionesPendientes={actualizacionesPendientes}
+              serviciosCatalogo={servicios}
+              comodidadesCatalogo={comodidades}
+              formasPagoCatalogo={formasPago}
               adminId={user.id}
+              adminNombreDefault={
+                administradores.find((a) => a.es_actual)?.nombre ||
+                user.user_metadata?.full_name ||
+                user.email ||
+                ''
+              }
               onRefrescar={cargarPanel}
             />
           )}
@@ -408,6 +434,9 @@ export default function Admin() {
               correosPorEstudiante={correosPorEstudiante}
               onRefrescar={cargarPanel}
             />
+          )}
+          {tab === 'administradores' && (
+            <TabAdministradores administradores={administradores} onRefrescar={cargarPanel} />
           )}
         </div>
       )}

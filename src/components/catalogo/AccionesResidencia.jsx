@@ -89,15 +89,16 @@ export default function AccionesResidencia({ unidad }) {
   }
 
   if (!user) {
+    const destinoAcceso = `/acceso?next=${encodeURIComponent(`/catalogo/${unidad.id}`)}`;
     return (
       <div className="grid gap-3">
-        <Button to="/acceso" fullWidth icon={Home}>
+        <Button to={destinoAcceso} fullWidth icon={Home}>
           Solicitar residencia
         </Button>
-        <Button to="/acceso" fullWidth variant="outline" icon={MessageCircle}>
+        <Button to={destinoAcceso} fullWidth variant="outline" icon={MessageCircle}>
           Hacer una consulta
         </Button>
-        <Button to="/acceso" fullWidth variant="outline" icon={Heart}>
+        <Button to={destinoAcceso} fullWidth variant="outline" icon={Heart}>
           Guardar en favoritos
         </Button>
         <p className="text-center text-sm text-ink-subtle">

@@ -3,12 +3,12 @@ import { Link } from 'react-router-dom';
 import {
   ArrowRight,
   ClipboardList,
-  Clock,
   Download,
   ExternalLink,
   Eye,
   EyeOff,
   FileText,
+  Mail,
   Scale,
   ScrollText,
 } from 'lucide-react';
@@ -16,6 +16,7 @@ import Button from '../components/ui/Button';
 import Card from '../components/ui/Card';
 import SectionTitle from '../components/ui/SectionTitle';
 import { NOTA_LEGAL_DOCUMENTOS } from '../data/contenidoDDBE';
+import { CORREO_RESIDENCIAS } from '../data/ddbe';
 
 /*
  * Documentos descargables de RESIMET. Los archivos viven en public/documentos/.
@@ -104,28 +105,18 @@ function useEsEscritorio() {
 }
 
 function Descarga({ documento, formato, estado, principal }) {
-  if (estado === 'disponible') {
-    return (
-      <Button
-        href={`/documentos/${documento.base}.${formato.ext}`}
-        download={`${documento.nombreDescarga}.${formato.ext}`}
-        variant={principal ? 'primary' : 'outline'}
-        icon={Download}
-        size="sm"
-      >
-        Descargar {formato.etiqueta}
-        <span className="sr-only"> · {documento.titulo}</span>
-      </Button>
-    );
-  }
+  if (estado !== 'disponible') return null;
   return (
-    <span
-      aria-busy={estado === 'verificando' || undefined}
-      className="inline-flex min-h-10 items-center gap-1.5 rounded-control bg-surface-strong px-3.5 text-xs font-semibold text-ink-muted"
+    <Button
+      href={`/documentos/${documento.base}.${formato.ext}`}
+      download={`${documento.nombreDescarga}.${formato.ext}`}
+      variant={principal ? 'primary' : 'outline'}
+      icon={Download}
+      size="sm"
     >
-      <Clock aria-hidden="true" strokeWidth={1.75} className="size-3.5" />
-      {formato.etiqueta}: {estado === 'verificando' ? 'comprobando…' : 'disponible pronto'}
-    </span>
+      Descargar {formato.etiqueta}
+      <span className="sr-only"> · {documento.titulo}</span>
+    </Button>
   );
 }
 
@@ -164,10 +155,14 @@ function TarjetaDocumento({ documento }) {
 
           <div className="flex shrink-0 flex-wrap items-center gap-2.5 md:max-w-sm md:justify-end">
             {nadaDisponible ? (
-              <span className="inline-flex min-h-10 items-center gap-1.5 rounded-control bg-surface-strong px-3.5 text-sm font-semibold text-ink-muted">
-                <Clock aria-hidden="true" strokeWidth={1.75} className="size-4" />
-                Disponible pronto
-              </span>
+              <Button
+                href={`mailto:${CORREO_RESIDENCIAS}?subject=${encodeURIComponent(`Solicitud de plantilla: ${titulo}`)}`}
+                variant="outline"
+                icon={Mail}
+                size="sm"
+              >
+                Solicitar a RESIMET
+              </Button>
             ) : (
               FORMATOS.map((formato, i) => (
                 <Descarga
@@ -243,7 +238,7 @@ export default function Documentos() {
         <SectionTitle
           as="h1"
           title="Descarga y personaliza tus documentos"
-          description="Utiliza nuestras plantillas referenciales como base para formalizar tus acuerdos de alojamiento. Descárgalas en PDF o en Word para editarlas; en computadora también puedes revisar los PDF aquí mismo."
+          description="Utiliza nuestras plantillas referenciales como base para formalizar tus acuerdos de alojamiento. Descárgalas directamente y, en computadora, revisa los PDF aquí mismo."
         />
       </header>
 

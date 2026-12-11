@@ -19,7 +19,8 @@ import Photo from './Photo';
 const formatoPrecio = (monto) => `$${new Intl.NumberFormat('es-VE').format(monto)}`;
 
 export default function ResidenceCard({ residencia, priority = false, headingLevel = 'h3' }) {
-  const { id, titulo, tipo, zona, precio, foto } = residencia;
+  const { id, codigo, titulo, tipo, banoPrivado, cuposDisponibles, zona, precio, foto } =
+    residencia;
   const Heading = headingLevel;
 
   return (
@@ -35,7 +36,15 @@ export default function ResidenceCard({ residencia, priority = false, headingLev
       />
 
       <div className="flex flex-1 flex-col pt-4">
-        <p className="text-sm font-medium text-ink-subtle">{tipo}</p>
+        <p className="text-sm font-medium text-ink-subtle">
+          {tipo}
+          {typeof banoPrivado === 'boolean' && (
+            <>
+              <span aria-hidden="true"> · </span>
+              {banoPrivado ? 'Baño privado' : 'Baño compartido'}
+            </>
+          )}
+        </p>
 
         <Heading className="mt-1 text-h3 text-ink">
           {/* El ::after del enlace cubre toda la tarjeta: se puede tocar en cualquier parte. */}
@@ -49,16 +58,31 @@ export default function ResidenceCard({ residencia, priority = false, headingLev
 
         <p className="mt-1.5 flex items-center gap-1.5 text-[0.9375rem] text-ink-muted">
           <MapPin aria-hidden="true" className="size-4 shrink-0" strokeWidth={1.5} />
-          {zona}
+          <span className="truncate">{zona}</span>
+          {codigo && (
+            <>
+              <span aria-hidden="true">·</span>
+              <span className="font-mono text-xs text-ink-subtle">{codigo}</span>
+            </>
+          )}
         </p>
 
         {/* mt-auto empuja el precio al fondo: en una fila de tarjetas quedan alineados. */}
-        <p className="mt-auto pt-3 whitespace-nowrap text-unimet-blue">
-          <span className="text-[1.625rem] font-bold tracking-tight tabular-nums">
-            {formatoPrecio(precio)}
-          </span>
-          <span className="ml-1 text-sm text-ink-muted">/ mes</span>
-        </p>
+        <div className="mt-auto flex flex-wrap items-baseline justify-between gap-2 pt-3">
+          <p className="whitespace-nowrap text-unimet-blue">
+            <span className="text-[1.625rem] font-bold tracking-tight tabular-nums">
+              {formatoPrecio(precio)}
+            </span>
+            <span className="ml-1 text-sm text-ink-muted">/ mes</span>
+          </p>
+          {typeof cuposDisponibles === 'number' && cuposDisponibles > 0 && (
+            <span className="rounded-full bg-unimet-blue-50 px-2.5 py-0.5 text-xs font-semibold text-unimet-blue tabular-nums">
+              {cuposDisponibles === 1
+                ? '1 cupo disponible'
+                : `${cuposDisponibles} cupos disponibles`}
+            </span>
+          )}
+        </div>
       </div>
     </article>
   );

@@ -13,6 +13,7 @@ import AyudaCampo from '../ui/AyudaCampo';
 import Button from '../ui/Button';
 import Card from '../ui/Card';
 import { CORREO_RESIDENCIAS } from '../../data/ddbe';
+import { metaEstadoUnidad } from '../../data/estadosUnidad';
 import { SEXOS_ACEPTADOS, TIPOS_INMUEBLE, TIPOS_UNIDAD } from '../../lib/postulacionValidation';
 import { isSupabaseConfigured, supabase } from '../../lib/supabase';
 
@@ -29,7 +30,7 @@ function diasRestantesGracia(avisoIso) {
   if (!avisoIso) return null;
   const enviado = new Date(avisoIso);
   if (Number.isNaN(enviado.getTime())) return null;
-  const vence = new Date(enviado.getTime() + 5 * 24 * 60 * 60 * 1000);
+  const vence = new Date(enviado.getTime() + 7 * 24 * 60 * 60 * 1000);
   const diffDias = Math.ceil((vence.getTime() - Date.now()) / (24 * 60 * 60 * 1000));
   return Math.max(0, diffDias);
 }
@@ -39,6 +40,7 @@ export default function FormularioActualizarResidencia({ catalogos }) {
     codigo: '',
     tipo_documento: 'V',
     documento: '',
+    correo: '',
   });
   const [buscando, setBuscando] = useState(false);
   const [errorBusqueda, setErrorBusqueda] = useState('');
@@ -58,6 +60,7 @@ export default function FormularioActualizarResidencia({ catalogos }) {
 
     const codigoLimpio = cred.codigo.trim().toUpperCase();
     const docLimpio = cred.documento.replace(/[.\-\s]/g, '');
+    const correoLimpio = cred.correo.trim().toLowerCase();
 
     if (!/^RES-\d{3,}$/.test(codigoLimpio)) {
       setErrorBusqueda('Ingresa un código de residencia válido (ej. RES-007).');
@@ -65,6 +68,10 @@ export default function FormularioActualizarResidencia({ catalogos }) {
     }
     if (!/^\d{6,10}$/.test(docLimpio)) {
       setErrorBusqueda('Ingresa tu número de cédula o RIF sin puntos ni guiones.');
+      return;
+    }
+    if (!/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(correoLimpio)) {
+      setErrorBusqueda('Ingresa el correo electrónico con el que registraste la residencia.');
       return;
     }
     if (!supabase) {
@@ -77,13 +84,14 @@ export default function FormularioActualizarResidencia({ catalogos }) {
       p_codigo: codigoLimpio,
       p_tipo_documento: cred.tipo_documento,
       p_documento: docLimpio,
+      p_correo: correoLimpio,
     });
     setBuscando(false);
 
     if (error || !data) {
       setErrorBusqueda(
         error?.message ||
-          'No encontramos una residencia que coincida con ese código y número de documento.'
+          'No encontramos una residencia que coincida con ese código, documento y correo.'
       );
       return;
     }
@@ -141,6 +149,7 @@ export default function FormularioActualizarResidencia({ catalogos }) {
       p_codigo: residencia.codigo,
       p_tipo_documento: cred.tipo_documento,
       p_documento: cred.documento.replace(/[.\-\s]/g, ''),
+      p_correo: cred.correo.trim().toLowerCase(),
     });
 
     setProcesando(false);
@@ -151,11 +160,14 @@ export default function FormularioActualizarResidencia({ catalogos }) {
 
     setResidencia((prev) => ({
       ...prev,
+      estado: data?.estado || prev.estado,
       fecha_ultima_confirmacion: data?.fecha_ultima_confirmacion || new Date().toISOString(),
       aviso_vigencia_enviado_en: null,
     }));
     setMensajeExito(
-      `Vigencia confirmada para ${residencia.codigo}. Tu publicación queda renovada por 30 días calendario.`
+      residencia.estado === 'baja'
+        ? `Residencia ${residencia.codigo} reactivada y confirmada por 30 días calendario.`
+        : `Vigencia confirmada para ${residencia.codigo}. Tu publicación queda renovada por 30 días calendario.`
     );
   }
 
@@ -185,6 +197,7 @@ export default function FormularioActualizarResidencia({ catalogos }) {
       p_codigo: residencia.codigo,
       p_tipo_documento: cred.tipo_documento,
       p_documento: cred.documento.replace(/[.\-\s]/g, ''),
+      p_correo: cred.correo.trim().toLowerCase(),
       p_cambios: {
         ...formEdit,
         precio_mensual: precio,
@@ -203,6 +216,10 @@ export default function FormularioActualizarResidencia({ catalogos }) {
     setEditando(false);
     setResidencia((prev) => ({
       ...prev,
+      estado:
+        prev.estado === 'aprobada' || prev.estado === 'pendiente_confirmacion'
+          ? 'actualizacion_en_revision'
+          : prev.estado,
       tiene_actualizacion_pendiente: true,
       aviso_vigencia_enviado_en: null,
       fecha_ultima_confirmacion: new Date().toISOString(),
@@ -225,14 +242,15 @@ export default function FormularioActualizarResidencia({ catalogos }) {
         <h2 className="text-h3 text-unimet-blue">Actualizar residencia o confirmar vigencia</h2>
         <p className="mt-1.5 text-sm text-ink-muted">
           Sin necesidad de crear cuenta ni contraseña. Verifica tu identidad con el{' '}
-          <strong>código de tu residencia</strong> y tu <strong>cédula o RIF</strong> para revisar
-          todos los datos publicados, confirmar vigencia en 1 clic o solicitar una actualización.
+          <strong>código de tu residencia</strong>, tu <strong>cédula o RIF</strong> y el{' '}
+          <strong>correo registrado</strong> para revisar tus datos publicados, confirmar vigencia
+          en 1 clic o solicitar una actualización.
         </p>
       </div>
 
       {/* Paso 1: Verificación sin iniciar sesión */}
       <form onSubmit={buscarResidencia} className="mt-5 space-y-4" noValidate>
-        <div className="grid gap-4 sm:grid-cols-3">
+        <div className="grid gap-4 sm:grid-cols-2 lg:grid-cols-4">
           <div>
             <label htmlFor="act-codigo" className="mb-1.5 block text-sm font-semibold text-ink">
               Código de residencia *
@@ -287,6 +305,25 @@ export default function FormularioActualizarResidencia({ catalogos }) {
               className={CAMPO}
             />
           </div>
+
+          <div>
+            <label htmlFor="act-correo" className="mb-1.5 block text-sm font-semibold text-ink">
+              Correo registrado *
+              <AyudaCampo
+                titulo="Correo electrónico registrado"
+                ejemplos={['propietario@gmail.com']}
+                nota="Debe coincidir con el correo que indicaste al postular tu residencia."
+              />
+            </label>
+            <input
+              id="act-correo"
+              type="email"
+              placeholder="correo@ejemplo.com"
+              value={cred.correo}
+              onChange={(e) => setCred((prev) => ({ ...prev, correo: e.target.value }))}
+              className={CAMPO}
+            />
+          </div>
         </div>
 
         {errorBusqueda && (
@@ -325,8 +362,9 @@ export default function FormularioActualizarResidencia({ catalogos }) {
                   Confirmación mensual pendiente ({diasGracia} día(s) restantes)
                 </p>
                 <p className="mt-0.5 text-xs text-ink-muted">
-                  Si no confirmas vigencia o actualizas tus datos en los 5 días posteriores al aviso
-                  mensual, la residencia se dará de baja automáticamente del catálogo.
+                  Si no confirmas vigencia o actualizas tus datos en los 7 días calendario
+                  posteriores al aviso mensual, la residencia se dará de baja automáticamente del
+                  catálogo.
                 </p>
               </div>
             </div>
@@ -359,14 +397,19 @@ export default function FormularioActualizarResidencia({ catalogos }) {
                   <span className="rounded bg-white px-2 py-0.5 font-mono text-xs font-bold text-unimet-blue">
                     {residencia.codigo}
                   </span>
-                  <span className="rounded-full bg-unimet-blue-50 px-2.5 py-0.5 text-xs font-semibold capitalize text-unimet-blue">
-                    {residencia.estado}
+                  <span
+                    className={`rounded-full px-2.5 py-0.5 text-xs font-semibold ${
+                      metaEstadoUnidad(residencia.estado).badge
+                    }`}
+                  >
+                    {metaEstadoUnidad(residencia.estado).label}
                   </span>
-                  {residencia.tiene_actualizacion_pendiente && (
-                    <span className="rounded-full bg-unimet-orange-100 px-2.5 py-0.5 text-xs font-semibold text-unimet-orange-ink">
-                      Actualización en revisión
-                    </span>
-                  )}
+                  {residencia.tiene_actualizacion_pendiente &&
+                    residencia.estado !== 'actualizacion_en_revision' && (
+                      <span className="rounded-full bg-unimet-orange-100 px-2.5 py-0.5 text-xs font-semibold text-unimet-orange-ink">
+                        Actualización en revisión
+                      </span>
+                    )}
                 </div>
                 <h3 className="mt-2 text-lg font-bold text-unimet-blue">{residencia.titulo}</h3>
                 <p className="mt-0.5 text-xs text-ink-subtle">
@@ -383,17 +426,38 @@ export default function FormularioActualizarResidencia({ catalogos }) {
                   variant="primary"
                   size="sm"
                   icon={RefreshCw}
-                  disabled={procesando || residencia.estado !== 'aprobada'}
+                  disabled={
+                    procesando ||
+                    ![
+                      'aprobada',
+                      'pendiente_confirmacion',
+                      'baja',
+                      'actualizacion_en_revision',
+                    ].includes(residencia.estado)
+                  }
                   onClick={handleConfirmarVigencia}
                 >
-                  {procesando ? 'Procesando…' : 'Confirmar vigencia'}
+                  {procesando
+                    ? 'Procesando…'
+                    : residencia.estado === 'baja'
+                      ? 'Reactivar y confirmar vigencia'
+                      : 'Confirmar vigencia'}
                 </Button>
                 <Button
                   type="button"
                   variant="outline"
                   size="sm"
                   icon={Pencil}
-                  disabled={procesando || !['aprobada', 'pendiente'].includes(residencia.estado)}
+                  disabled={
+                    procesando ||
+                    ![
+                      'aprobada',
+                      'pendiente_confirmacion',
+                      'actualizacion_en_revision',
+                      'sin_cupos',
+                      'pendiente',
+                    ].includes(residencia.estado)
+                  }
                   onClick={abrirEdicion}
                 >
                   Actualizar datos

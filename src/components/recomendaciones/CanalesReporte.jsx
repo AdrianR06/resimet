@@ -48,25 +48,23 @@ export default function CanalesReporte() {
       <div className="rounded-card bg-surface p-6 sm:p-7">
         <h3 className="flex items-center gap-3 text-h3 text-ink">
           <Phone aria-hidden="true" strokeWidth={1.75} className="size-5.5 text-unimet-blue" />
-          Teléfonos de emergencia
+          Apoyo y emergencias UNIMET
         </h3>
         <ul className="mt-4 divide-y divide-line border-y border-line">
-          {CANALES_EMERGENCIA.canales.map(({ nombre, telefono }) => (
-            <li
-              key={nombre}
-              className="flex flex-wrap items-center justify-between gap-x-4 gap-y-1 py-3.5"
-            >
-              <span className="font-semibold text-ink">{nombre}</span>
-              {telefono ? (
-                <a
-                  href={`tel:${telefono.replace(/[^\d+]/g, '')}`}
-                  className="font-semibold text-unimet-blue tabular-nums hover:underline"
-                >
-                  {telefono}
-                </a>
-              ) : (
-                <span className="text-sm text-ink-subtle">Número por confirmar</span>
-              )}
+          {CANALES_EMERGENCIA.canales.map(({ nombre, telefono, detalle }) => (
+            <li key={nombre} className="py-3.5">
+              <div className="flex flex-wrap items-center justify-between gap-x-4 gap-y-1">
+                <span className="font-semibold text-ink">{nombre}</span>
+                {telefono && (
+                  <a
+                    href={`tel:${telefono.replace(/[^\d+]/g, '')}`}
+                    className="font-semibold text-unimet-blue tabular-nums hover:underline"
+                  >
+                    {telefono}
+                  </a>
+                )}
+              </div>
+              {!telefono && detalle && <p className="mt-1 text-sm text-ink-muted">{detalle}</p>}
             </li>
           ))}
         </ul>
